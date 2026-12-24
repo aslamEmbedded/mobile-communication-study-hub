@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f7f7f5" id="metaTheme">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="./manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&display=swap" rel="stylesheet">
+<title>Mobile Communication · Study Hub</title>
+<style>
+  :root {
+    --bg: #f7f7f5;
+    --surface: #ffffff;
+    --surface-sub: #f0efeb;
+    --ink: #141413;
+    --muted: #5c5953;
+    --line: #dfddd6;
+    --accent: #0f5c5c;
+    --accent-ink: #ffffff;
+    --accent-soft: #e6f0f0;
+    --ok: #166534;
+    --ok-soft: #eaf5ee;
+    --bad: #991b1b;
+    --bad-soft: #fcecec;
+    --warn: #92400e;
+    --warn-soft: #fbf3e4;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --nav-h: 62px;
+    --top-h: 54px;
+  }
+  [data-theme="dark"] {
+    --bg: #0f1113;
+    --surface: #171a1e;
+    --surface-sub: #1f242a;
+    --ink: #ecebe7;
+    --muted: #a1a19c;
+    --line: #2b3038;
+    --accent: #4fb3ad;
+    --accent-ink: #0a1414;
+    --accent-soft: #173030;
+    --ok: #6ee7a0;
+    --ok-soft: #13291c;
+    --bad: #fca5a5;
+    --bad-soft: #331717;
+    --warn: #fcd34d;
+    --warn-soft: #302511;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { background: var(--bg); color: var(--ink); }
+  body {
+    margin: 0;
+    font-family: "Hind Siliguri", "Noto Sans Bengali", "Nirmala UI", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.56;
+    font-size: 17px;
+    font-weight: 600;
+    overflow-x: hidden;
+    padding-top: var(--top-h);
+    padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 16px);
+  }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .app-bar {
+    position: fixed; top: 0; left: 0; right: 0; height: var(--top-h); z-index: 60;
+    background: var(--surface); border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 10px 0 14px; gap: 8px;
+  }
+  .app-title { display: flex; flex-direction: column; min-width: 0; }
+  .app-title h1 { margin: 0; font-size: 16.5px; font-weight: 700; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .app-title span { font-size: 11.5px; font-weight: 600; color: var(--muted); line-height: 1.2; }
+  .bar-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .pct-label { font-size: 12px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .pill-link {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 36px; padding: 0 9px; border-radius: var(--radius-sm);
+    border: 1px solid var(--line); background: var(--surface-sub); color: var(--ink);
+    font-size: 12.5px; font-weight: 700; text-decoration: none;
+  }
+  .icon-btn {
+    width: 38px; height: 38px; border-radius: var(--radius-sm);
+    border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+    display: grid; place-items: center; cursor: pointer; padding: 0;
+  }
+  .desk-nav { display: none; }
+  .bottom-nav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+    height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--surface); border-top: 1px solid var(--line);
+    display: grid; grid-template-columns: repeat(6, 1fr);
+  }
+  .bnav-btn {
+    border: 0; background: transparent; color: var(--muted);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    font-size: 11px; font-weight: 700; cursor: pointer; position: relative; min-height: 44px; padding: 4px 2px;
+    font-family: inherit;
+  }
+  .bnav-btn svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .bnav-btn.active { color: var(--accent); }
+  .bnav-btn.active::before { content: ""; position: absolute; top: 0; left: 20%; right: 20%; height: 2px; background: var(--accent); }
+
+  main { max-width: 780px; margin: 0 auto; padding: 12px 14px 18px 14px; }
+  .meta-strip {
+    display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; justify-content: space-between;
+    font-size: 13px; font-weight: 600; color: var(--muted);
+    padding: 8px 0 12px 0; border-bottom: 1px solid var(--line); margin-bottom: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  .meta-strip strong { color: var(--ink); font-weight: 700; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .search-row { display: flex; gap: 8px; margin-bottom: 10px; }
+  input[type="search"] {
+    width: 100%; min-height: 44px; padding: 0 12px;
+    border: 1px solid var(--line); border-radius: var(--radius-sm);
+    background: var(--surface); color: var(--ink); font-size: 15px; font-family: inherit;
+  }
+  .chip-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px; scrollbar-width: none; }
+  .chip-row::-webkit-scrollbar { display: none; }
+  .chip {
+    flex-shrink: 0; min-height: 40px; padding: 0 13px;
+    border: 1px solid var(--line); border-radius: var(--radius-sm);
+    background: var(--surface); color: var(--muted); font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit;
+  }
+  .chip.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+  .btn {
+    min-height: 42px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+    background: var(--surface); color: var(--ink); font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit;
+  }
+  .btn-accent { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .btn-ok { background: var(--ok-soft); color: var(--ok); border-color: var(--ok); }
+  .btn-warn { background: var(--warn-soft); color: var(--warn); border-color: var(--warn); }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+  .section-head { margin-bottom: 12px; }
+  .section-head h2 { margin: 0 0 3px 0; font-size: 22px; font-weight: 700; line-height: 1.22; }
+  .section-head p { margin: 0; font-size: 14.5px; color: var(--muted); }
+
+  .item, .solved-card, .eq-card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md);
+    padding: 14px; margin-bottom: 10px;
+  }
+  .item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+  .item h3, .solved-card h3 { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.3; }
+  .tag {
+    display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 4px;
+    border: 1px solid var(--line); color: var(--muted); background: var(--surface-sub); white-space: nowrap;
+  }
+  .tag-t1 { color: var(--bad); border-color: var(--bad); background: var(--bad-soft); }
+  .tag-t2 { color: var(--warn); border-color: var(--warn); background: var(--warn-soft); }
+  .tag-t3 { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+  .tag-ok { color: var(--ok); border-color: var(--ok); background: var(--ok-soft); }
+
+  .analogy {
+    background: var(--surface-sub); border-radius: var(--radius-sm);
+    padding: 11px 13px; font-size: 16px; font-weight: 600; line-height: 1.62; margin: 8px 0;
+  }
+  .analogy b { color: var(--accent); font-weight: 700; }
+  .item p { margin: 7px 0; font-size: 15.5px; }
+  .item ul, .item ol { margin: 7px 0 7px 19px; padding: 0; font-size: 15px; }
+  .item li { margin: 4px 0; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; background: var(--surface-sub); padding: 1px 4px; border-radius: 3px; }
+
+  /* Stacked Textbook Fractions */
+  .formula {
+    background: var(--surface-sub); border: 1px solid var(--line); border-radius: var(--radius-sm);
+    padding: 12px 14px; margin: 10px 0; display: flex; flex-direction: column; align-items: center; gap: 6px; overflow-x: auto;
+  }
+  .math-row {
+    display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px;
+    font-family: Georgia, "Times New Roman", serif; font-size: 18px; font-weight: 700; color: var(--ink); line-height: 1.2;
+  }
+  .math-row sub, .math-row sup { font-size: 0.68em; font-weight: 700; }
+  .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 2px; }
+  .frac .num { padding: 0 6px 3px 6px; border-bottom: 2px solid var(--ink); text-align: center; white-space: nowrap; }
+  .frac .den { padding: 3px 6px 0 6px; text-align: center; white-space: nowrap; }
+  .math-note { font-family: inherit; font-size: 13px; font-weight: 600; color: var(--muted); text-align: center; }
+  .eq-title { font-size: 14.5px; font-weight: 700; color: var(--accent); margin-bottom: 6px; }
+
+  .solved-steps { background: var(--surface-sub); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px; margin: 8px 0; font-size: 15px; line-height: 1.65; }
+  .solved-ans { display: inline-block; background: var(--ok-soft); color: var(--ok); border: 1px solid var(--ok); border-radius: var(--radius-sm); padding: 5px 11px; font-size: 15px; font-weight: 700; margin-top: 2px; }
+  .mistake-note { font-size: 13px; font-weight: 600; color: var(--bad); margin-top: 6px; }
+
+  .svg-box { background: #ffffff; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 8px; margin: 10px 0; text-align: center; overflow-x: auto; }
+  .svg-box svg { max-width: 100%; height: auto; }
+
+  .bar-track { height: 6px; background: var(--surface-sub); border-radius: 3px; overflow: hidden; margin: 8px 0 6px 0; }
+  .bar-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.2s ease; }
+
+  .quiz-q { font-size: 16.5px; font-weight: 700; margin: 7px 0 11px 0; line-height: 1.4; }
+  .opts { display: grid; gap: 8px; }
+  .opt {
+    width: 100%; min-height: 48px; text-align: left; padding: 11px 13px;
+    border: 1.5px solid var(--line); border-radius: var(--radius-sm);
+    background: var(--surface); color: var(--ink); font-size: 15px; font-weight: 600; font-family: inherit; cursor: pointer;
+  }
+  .opt.correct { background: var(--ok-soft); border-color: var(--ok); font-weight: 700; }
+  .opt.wrong { background: var(--bad-soft); border-color: var(--bad); }
+  .reason { display: none; margin-top: 10px; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--accent-soft); font-size: 14.5px; }
+  .reason.show { display: block; }
+  .gpt-link {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 38px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+    background: var(--surface); color: var(--accent); font-size: 13.5px; font-weight: 700; text-decoration: none; margin-top: 8px;
+  }
+
+  .segmented { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--surface-sub); padding: 4px; border-radius: var(--radius-sm); border: 1px solid var(--line); margin-bottom: 12px; }
+  .seg-btn { min-height: 42px; border: 0; border-radius: 4px; background: transparent; color: var(--muted); font-size: 14.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .seg-btn.active { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+
+  .item-state-ok { border-left: 3px solid var(--ok); }
+  .item-state-revise { border-left: 3px solid var(--warn); }
+  .acc-trigger { width: 100%; text-align: left; border: 0; background: transparent; color: inherit; padding: 0; cursor: pointer; font-family: inherit; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .acc-chev { color: var(--muted); font-size: 12.5px; font-weight: 700; flex-shrink: 0; padding-top: 2px; }
+  .acc-body { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 16px; line-height: 1.6; }
+  .acc-body.open { display: block; }
+
+  /* Simulation box */
+  .sim-toggle-btn {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 13px;
+    border: 1.5px solid var(--accent); border-radius: var(--radius-sm);
+    background: var(--accent-soft); color: var(--accent); font-size: 13.5px; font-weight: 700; cursor: pointer; font-family: inherit; margin: 4px 0 10px 0;
+  }
+  .sim-box { display: none; border: 1.5px solid var(--accent); border-radius: var(--radius-md); background: var(--surface-sub); padding: 12px; margin: 6px 0 12px 0; }
+  .sim-box.open { display: block; }
+  .sim-stage { background: #ffffff; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 8px; margin-bottom: 10px; }
+  .sim-stage svg { display: block; width: 100%; height: auto; }
+  .sim-readout { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 6px; margin-bottom: 10px; }
+  .sim-metric { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 6px 8px; font-variant-numeric: tabular-nums; }
+  .sim-metric small { display: block; font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .sim-metric b { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+  .sim-slider-row { display: flex; align-items: center; gap: 10px; font-size: 13.5px; font-weight: 700; margin-bottom: 6px; }
+  .sim-slider-row label { min-width: 96px; }
+  .sim-slider-row input[type="range"] { flex: 1; height: 30px; accent-color: var(--accent); }
+  .sim-slider-row span { min-width: 60px; text-align: right; color: var(--accent); font-variant-numeric: tabular-nums; }
+
+  .table-wrap { overflow-x: auto; margin: 8px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 360px; }
+  th, td { border: 1px solid var(--line); padding: 7px 8px; text-align: left; vertical-align: top; }
+  th { background: var(--surface-sub); font-weight: 700; }
+
+  .map-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+  .map-node { background: var(--surface-sub); border: 1.5px solid var(--line); border-radius: var(--radius-sm); padding: 11px 10px; text-align: left; color: var(--ink); font-family: inherit; cursor: pointer; }
+  .map-node .mn-top { font-size: 12px; font-weight: 700; color: var(--accent); }
+  .map-node .mn-title { font-size: 15.5px; font-weight: 700; line-height: 1.2; }
+  .map-node .mn-sub { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+  .flow-strip { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+  .flow-step { background: var(--surface-sub); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 14.5px; }
+  .flow-step b { color: var(--accent); }
+  .flow-arrow { text-align: center; font-size: 15px; color: var(--muted); line-height: 1; }
+
+  .timer-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .timer-val { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .mock-opt { display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: var(--radius-sm); font-size: 15px; cursor: pointer; min-height: 46px; }
+  .mock-opt input { margin-top: 4px; accent-color: var(--accent); }
+  .empty-state { text-align: center; padding: 28px 16px; color: var(--muted); font-size: 15px; }
+  .hidden { display: none !important; }
+
+  @media (min-width: 768px) {
+    body { padding-top: 98px; padding-bottom: 40px; }
+    .bottom-nav { display: none; }
+    .app-bar { padding: 0 28px; }
+    .desk-nav {
+      display: flex; position: fixed; top: var(--top-h); left: 0; right: 0; height: 44px; z-index: 55;
+      background: var(--surface); border-bottom: 1px solid var(--line); padding: 0 28px; gap: 6px;
+    }
+    .dnav-btn { border: 0; background: transparent; color: var(--muted); font-size: 14px; font-weight: 700; padding: 0 16px; cursor: pointer; border-bottom: 2px solid transparent; font-family: inherit; }
+    .dnav-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+    main { max-width: 1440px; padding: 20px 28px 36px 28px; }
+  }
+  @media (min-width: 1024px) {
+    #learnList, #quizList, #bigList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+    #learnList .item, #quizList .item, #bigList .item { margin-bottom: 0; height: 100%; }
+    #learnList .empty-state, #quizList .empty-state, #bigList .empty-state { grid-column: 1 / -1; }
+    #panel-sheet.active, #panel-map.active { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+    #panel-sheet > .section-head, #panel-sheet > .item, #panel-map > .section-head, #panel-map > .item:first-of-type { grid-column: 1 / -1; margin-bottom: 0; }
+    #panel-sheet > .solved-card, #panel-sheet > .eq-card, #panel-map > .item { margin-bottom: 0; height: 100%; }
+    .opts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .search-row { max-width: 560px; }
+  }
+
+  /* ===== Pass Plan ===== */
+  .subj-select { min-height: 36px; max-width: 104px; padding: 0 4px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface-sub); color: var(--ink); font-size: 13px; font-weight: 700; font-family: inherit; }
+  @media (max-width: 420px) { .pct-label { display: none; } }
+  @media (min-width: 768px) { .map-link { display: none; } }
+  .ps-today { border: 1.5px solid var(--accent); }
+  .ps-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .ps-row input[type="date"] { min-height: 42px; padding: 0 10px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font: inherit; font-size: 15px; }
+  .ps-note { font-size: 14px; color: var(--muted); margin: 6px 0; }
+  .ps-task { display: flex; align-items: center; gap: 10px; min-height: 48px; border-top: 1px solid var(--line); font-size: 15.5px; }
+  .ps-task input { width: 22px; height: 22px; flex-shrink: 0; accent-color: var(--accent); }
+  .ps-task a { color: var(--accent); font-weight: 700; flex: 1; padding: 10px 0; }
+  .ps-task span { flex: 1; padding: 10px 0; }
+  .ps-days { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 6px; margin: 10px 0 4px; }
+  .ps-day { min-height: 42px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .ps-day.done { background: var(--ok-soft); color: var(--ok); border-color: var(--ok); }
+  .ps-day.sel { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .ps-step { font-size: 16px; font-weight: 700; color: var(--accent); margin: 18px 0 6px; }
+  .ps-write { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 6px 14px 10px; background: var(--surface); font-size: 15.5px; }
+  .ps-write h4 { margin: 10px 0 4px; font-size: 15.5px; text-decoration: underline; text-underline-offset: 3px; }
+  .ps-write ul { margin: 4px 0 4px 18px; padding: 0; }
+  .ps-write li { margin: 5px 0; }
+  .ps-write p { margin: 6px 0; }
+  .ps-eq { font-family: Georgia, "Times New Roman", serif; font-size: 16.5px; font-weight: 700; background: var(--surface-sub); padding: 7px 10px; border-radius: var(--radius-sm); margin: 6px 0; overflow-x: auto; }
+  .ps-trick { background: var(--warn-soft); color: var(--warn); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 15.5px; margin-top: 12px; }
+  pre.ps-code { font-family: ui-monospace, Consolas, monospace; font-size: 13.5px; font-weight: 500; line-height: 1.5; background: var(--surface-sub); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px; overflow-x: auto; margin: 8px 0; white-space: pre; }
+  .ps-check { border: 1px solid var(--line); border-radius: var(--radius-sm); margin: 6px 0; font-size: 15px; }
+  .ps-check summary { cursor: pointer; padding: 11px 12px; font-weight: 700; }
+  .ps-check div { padding: 0 12px 11px; color: var(--ok); }
+  #passLessons .item { scroll-margin-top: 110px; }
+  @media (min-width: 768px) { #panel-pass { max-width: 860px; margin: 0 auto; } }
+</style>
+</head>
+<body>
+
+<header class="app-bar">
+  <div class="app-title">
+    <h1>Mobile Communication</h1>
+    <span>Paper 511/6E(N) · Pass mark 24/60</span>
+  </div>
+  <div class="bar-right">
+    <span class="pct-label" id="globalPct">0%</span>
+    <select class="subj-select" id="subjSelect" aria-label="Change subject"></select>
+    <button class="btn" id="langBtn" type="button" style="min-height:36px; padding:0 10px; font-size:13px;">EN</button>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle dark mode">
+      <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    </button>
+  </div>
+</header>
+
+<nav class="desk-nav" aria-label="Primary navigation">
+  <button class="dnav-btn active" data-tab="pass">Pass Plan</button>
+  <button class="dnav-btn" data-tab="learn">Notes</button>
+  <button class="dnav-btn" data-tab="quiz">MCQs (47)</button>
+  <button class="dnav-btn" data-tab="big">Long Qs (26)</button>
+  <button class="dnav-btn" data-tab="mock">Mock Exam</button>
+  <button class="dnav-btn" data-tab="sheet">Maths &amp; Formulas</button>
+  <button class="dnav-btn" data-tab="map">Mental Map</button>
+</nav>
+
+<main>
+  <div class="meta-strip" aria-live="polite">
+    <div style="display:flex; flex-wrap:wrap; gap:6px 12px;">
+      <span>PYQ <strong id="mPyq">0/35</strong></span>
+      <span>Predicted <strong id="mPred">0/12</strong></span>
+      <span>Long Qs <strong id="mBig">0/26</strong></span>
+      <span>Target <strong>24/60</strong></span>
+    </div>
+    <button class="btn" id="shareBtn" type="button" style="min-height:34px; padding:0 10px; font-size:12.5px;">Copy progress</button>
+  </div>
+
+  <!-- NOTES -->
+  <section class="panel active" id="panel-pass">
+    <div id="passToday"></div>
+    <div id="passHead"></div>
+    <div id="passLessons"></div>
+  </section>
+
+  <section class="panel" id="panel-learn">
+    <button class="btn map-link" type="button" style="width:100%; margin-bottom:12px;" onclick="switchTab('map')">Mental map: whole subject on one page</button>
+    <div class="section-head">
+      <h2>Simple Notes</h2>
+      <p>Start with Tier 1 (repeated across Mar 2023, Dec 2024, Jan 2026).</p>
+    </div>
+    <div class="search-row"><input type="search" id="learnSearch" placeholder="Search topic (GSM, handoff, hexagon, LTE, PIFA...)" aria-label="Search notes"></div>
+    <div class="chip-row" id="learnChips">
+      <button class="chip active" data-ef="all">All (10)</button>
+      <button class="chip" data-ef="T1">Tier 1</button>
+      <button class="chip" data-ef="T2">Tier 2</button>
+      <button class="chip" data-ef="T3">Tier 3</button>
+    </div>
+    <div id="learnList"></div>
+  </section>
+
+  <!-- MCQs -->
+  <section class="panel" id="panel-quiz">
+    <div class="section-head">
+      <h2>Group A MCQs</h2>
+      <p>In the exam: 1 mark for option + 1 mark for writing a 1-line reason.</p>
+    </div>
+    <div class="segmented" role="tablist">
+      <button class="seg-btn active" data-qset="pyq" role="tab" aria-selected="true">35 PYQ MCQs</button>
+      <button class="seg-btn" data-qset="pred" role="tab" aria-selected="false">12 Predicted</button>
+    </div>
+    <div class="item" style="padding:12px 14px;">
+      <div style="display:flex; justify-content:space-between; font-size:14px; font-weight:700;">
+        <span id="quizScoreLine">0 correct · 0 answered</span>
+        <span id="quizTotalLine" style="color:var(--muted);">40 total</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" id="quizBar"></div></div>
+      <div class="btn-row">
+        <button class="btn" id="quizShuffleBtn" type="button">Shuffle</button>
+        <button class="btn btn-warn" id="quizWrongBtn" type="button">Retry wrong</button>
+        <button class="btn" id="quizResetBtn" type="button">Reset set</button>
+      </div>
+      <label style="display:flex; align-items:center; gap:8px; margin-top:10px; font-size:13.5px; font-weight:600; color:var(--muted); cursor:pointer;">
+        <input type="checkbox" id="hideReasonToggle" style="width:18px; height:18px; accent-color:var(--accent);">
+        Hide 1-line reason until I tap Reveal
+      </label>
+    </div>
+    <div id="quizList"></div>
+  </section>
+
+  <!-- LONG QS -->
+  <section class="panel" id="panel-big">
+    <div class="section-head">
+      <h2>Long Questions &amp; Numericals</h2>
+      <p>Tap to reveal diagram, answer, and ChatGPT link.</p>
+    </div>
+    <div class="search-row"><input type="search" id="bigSearch" placeholder="Search question or formula..." aria-label="Search long questions"></div>
+    <div class="chip-row" id="bigChips">
+      <button class="chip active" data-bf="all">All (26)</button>
+      <button class="chip" data-bf="T1">Tier 1</button>
+      <button class="chip" data-bf="T2">Tier 2</button>
+      <button class="chip" data-bf="T3">Tier 3</button>
+      <button class="chip" data-bf="NUM">Numericals (4)</button>
+      <button class="chip" data-bf="REVISE">Revise only</button>
+    </div>
+    <div id="bigList"></div>
+  </section>
+
+  <!-- MOCK EXAM -->
+  <section class="panel" id="panel-mock">
+    <div class="section-head">
+      <h2>60-Mark Mock Paper</h2>
+      <p>15 random MCQs (attempt 10 × 2 = 20m) + 9 Group B (attempt 5 × 8 = 40m).</p>
+    </div>
+    <div class="item">
+      <div class="timer-row">
+        <div>
+          <div style="font-size:11px; color:var(--muted); font-weight:700; text-transform:uppercase;">Time left</div>
+          <div class="timer-val" id="mockTimer">02:30:00</div>
+        </div>
+        <div class="btn-row" style="margin-top:0;">
+          <button class="btn btn-accent" id="timerToggleBtn" type="button">Start</button>
+          <button class="btn" id="timerDrillBtn" type="button">30m drill</button>
+          <button class="btn" id="mockNewBtn" type="button">New paper</button>
+        </div>
+      </div>
+      <div class="btn-row"><button class="btn btn-ok" id="mockCheckBtn" type="button" style="width:100%;">Check Group A MCQ Score</button></div>
+    </div>
+    <div class="item hidden" id="mockScoreCard"></div>
+    <div id="mockArea"></div>
+  </section>
+
+  <!-- MATHS & FORMULAS -->
+  <section class="panel" id="panel-sheet">
+    <div class="section-head">
+      <h2>Solved Maths &amp; Formulas</h2>
+      <p>Important numericals solved step by step + random practice.</p>
+    </div>
+
+    <div class="item" style="border:1.5px solid var(--accent);">
+      <div class="item-top">
+        <h3>Practice Random Numerical</h3>
+        <span class="tag tag-t3" id="pracType">RADAR Range</span>
+      </div>
+      <p id="pracQ" style="font-weight:700; margin:6px 0 10px 0;"></p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <input type="number" step="any" id="pracInput" placeholder="Enter answer" style="flex:1; min-width:140px; min-height:44px; padding:0 12px; border:1.5px solid var(--line); border-radius:var(--radius-sm); background:var(--surface-sub); color:var(--ink); font-size:15px; font-weight:700; font-family:inherit;">
+        <button class="btn btn-accent" id="pracCheckBtn" type="button">Check</button>
+        <button class="btn" id="pracNewBtn" type="button">New Q</button>
+      </div>
+      <div id="pracResult" class="reason" style="margin-top:10px;"></div>
+    </div>
+<div class="solved-card">
+  <div class="item-top"><h3>M1. Cluster Capacity</h3><span class="tag tag-t1">Jan 26 Q3</span></div>
+  <p><b>10 clusters</b>, <b>7 cells</b> per cluster, <b>10 channels</b> per cell. Find channels per cluster, total capacity, and capacity if each cell is split into <b>4</b>.</p>
+  <div class="solved-steps">
+    Step 1: Per cluster = 7 × 10 = <b>70</b><br>
+    Step 2: Total = 10 × 70 = <b>700</b><br>
+    Step 3: After splitting = 700 × 4 = <b>2800</b>
+  </div>
+  <div class="solved-ans">Answer: 70 · 700 · 2800 channels</div>
+</div>
+<div class="solved-card">
+  <div class="item-top"><h3>M2. AMPS Channel 500</h3><span class="tag tag-t1">Jan 26 Q6</span></div>
+  <p>Find the transmit and receive frequencies of a mobile on AMPS channel <b>N = 500</b>.</p>
+  <div class="formula"><div class="math-row"><span>f<sub>reverse</sub> = 825 + 0.03 N MHz</span></div><div class="math-note">Forward = reverse + 45 MHz (N = 1 to 799)</div></div>
+  <div class="solved-steps">
+    Mobile transmits: 0.03 × 500 + 825 = 15 + 825 = <b>840 MHz</b><br>
+    Mobile receives: 840 + 45 = <b>885 MHz</b>
+  </div>
+  <div class="solved-ans">Answer: 840 MHz and 885 MHz</div>
+  <div class="mistake-note">Mobile transmit is always the lower frequency.</div>
+</div>
+<div class="solved-card">
+  <div class="item-top"><h3>M3. GSM-900 Channel Frequency</h3><span class="tag tag-t3">Predicted</span></div>
+  <p>Find the uplink and downlink frequencies of GSM-900 channel <b>n = 50</b>.</p>
+  <div class="formula"><div class="math-row"><span>f<sub>up</sub> = 890 + 0.2 n MHz</span></div><div class="math-note">Downlink = uplink + 45 MHz (n = 1 to 124)</div></div>
+  <div class="solved-steps">
+    Uplink = 890 + 0.2 × 50 = <b>900 MHz</b><br>
+    Downlink = 900 + 45 = <b>945 MHz</b>
+  </div>
+  <div class="solved-ans">Answer: 900 MHz and 945 MHz</div>
+</div>
+<div class="solved-card">
+  <div class="item-top"><h3>M4. Reuse Ratio Q and Distance D</h3><span class="tag tag-t2">Predicted</span></div>
+  <p>Cluster size <b>N = 7</b>, cell radius <b>R = 2 km</b>. Find Q and D.</p>
+  <div class="formula"><div class="math-row"><span>Q =</span><span class="frac"><span class="num">D</span><span class="den">R</span></span><span>= √(3N)</span></div></div>
+  <div class="solved-steps">
+    Q = √(3 × 7) = √21 = <b>4.58</b><br>
+    D = Q × R = 4.583 × 2 = <b>9.17 km</b>
+  </div>
+  <div class="solved-ans">Answer: Q = 4.58, D = 9.17 km</div>
+</div>
+<div class="solved-card">
+  <div class="item-top"><h3>M5. Cluster Size N</h3><span class="tag tag-t2">Predicted</span></div>
+  <p>Find N for <b>(i, j) = (1, 1), (2, 0), (2, 1), (2, 2)</b>.</p>
+  <div class="formula"><div class="math-row"><span>N = i<sup>2</sup> + ij + j<sup>2</sup></span></div></div>
+  <div class="solved-steps">
+    (1, 1): 1 + 1 + 1 = <b>3</b><br>
+    (2, 0): 4 + 0 + 0 = <b>4</b><br>
+    (2, 1): 4 + 2 + 1 = <b>7</b><br>
+    (2, 2): 4 + 4 + 4 = <b>12</b>
+  </div>
+  <div class="solved-ans">Answer: N = 3, 4, 7, 12</div>
+</div>
+<div class="solved-card">
+  <div class="item-top"><h3>M6. Channels per Cell</h3><span class="tag tag-t2">Predicted</span></div>
+  <p>Total bandwidth <b>33 MHz</b>, simplex channel <b>25 kHz</b>, cluster size <b>N = 4</b>. Find duplex channels and channels per cell.</p>
+  <div class="solved-steps">
+    One duplex channel = 2 × 25 = <b>50 kHz</b><br>
+    Total = 33,000 ÷ 50 = <b>660</b><br>
+    Per cell = 660 ÷ 4 = <b>165</b>
+  </div>
+  <div class="solved-ans">Answer: 660 duplex channels · 165 per cell</div>
+</div>
+<div class="solved-card">
+  <div class="item-top"><h3>M7. Antenna Length at 900 MHz</h3><span class="tag tag-t3">Predicted</span></div>
+  <p>Find the half-wave and quarter-wave antenna length at <b>f = 900 MHz</b>.</p>
+  <div class="formula"><div class="math-row"><span>λ =</span><span class="frac"><span class="num">c</span><span class="den">f</span></span></div></div>
+  <div class="solved-steps">
+    λ = (3 × 10<sup>8</sup>) ÷ (900 × 10<sup>6</sup>) = <b>0.333 m</b><br>
+    λ/2 = <b>16.7 cm</b> · λ/4 = <b>8.3 cm</b>
+  </div>
+  <div class="solved-ans">Answer: 16.7 cm (half-wave), 8.3 cm (quarter-wave)</div>
+</div>
+<div class="item" style="background:var(--accent-soft); border-color:var(--accent); padding:10px 13px;">
+  <div style="font-size:15px; font-weight:700; color:var(--accent);">Core Formula Cards</div>
+</div>
+<div class="eq-card"><div class="eq-title">Capacity with Frequency Reuse</div><div class="formula"><div class="math-row"><span>C = M × S = M × k × N</span></div><div class="math-note">M = clusters · N = cells per cluster · k = channels per cell</div></div></div>
+<div class="eq-card"><div class="eq-title">Signal to Interference Ratio (6 co-channel cells)</div><div class="formula"><div class="math-row"><span>S/I =</span><span class="frac"><span class="num">(√(3N))<sup>n</sup></span><span class="den">6</span></span></div><div class="math-note">n = path loss exponent, often 4. For N = 7: 441 ÷ 6 = 73.5 = 18.7 dB</div></div></div>
+<div class="eq-card"><div class="eq-title">Specific Absorption Rate</div><div class="formula"><div class="math-row"><span>SAR =</span><span class="frac"><span class="num">σE<sup>2</sup></span><span class="den">ρ</span></span><span>W/kg</span></div><div class="math-note">Limit in India: 1.6 W/kg over 1 g of tissue</div></div></div>
+
+  </section>
+
+  <!-- MENTAL MAP -->
+  <section class="panel" id="panel-map">
+    <div class="section-head">
+      <h2>Full Subject Mental Model</h2>
+      <p>How all 5 units of Mobile Communication connect in one glance.</p>
+    </div>
+<div class="item">
+  <h3>1. Five Units, One Story</h3>
+  <div class="svg-box"><svg viewBox="0 0 340 118" width="100%" style="max-width:520px" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="8" width="100" height="40" rx="4" fill="#eaf5ee" stroke="#166534" stroke-width="1.4"/><text x="54" y="25.5" font-size="10" font-weight="700" fill="#141413" text-anchor="middle">Unit 1</text><text x="54" y="37.5" font-size="10" font-weight="500" fill="#141413" text-anchor="middle">Basics, call flow</text><rect x="120" y="8" width="100" height="40" rx="4" fill="#e6f0f0" stroke="#0f5c5c" stroke-width="1.4"/><text x="170" y="25.5" font-size="10" font-weight="700" fill="#141413" text-anchor="middle">Unit 2</text><text x="170" y="37.5" font-size="10" font-weight="500" fill="#141413" text-anchor="middle">Cells, handoff</text><rect x="236" y="8" width="100" height="40" rx="4" fill="#fbf3e4" stroke="#92400e" stroke-width="1.4"/><text x="286" y="25.5" font-size="10" font-weight="700" fill="#141413" text-anchor="middle">Unit 3</text><text x="286" y="37.5" font-size="10" font-weight="500" fill="#141413" text-anchor="middle">1G to 5G</text><rect x="62" y="70" width="100" height="40" rx="4" fill="#fcecec" stroke="#991b1b" stroke-width="1.4"/><text x="112" y="87.5" font-size="10" font-weight="700" fill="#141413" text-anchor="middle">Unit 4</text><text x="112" y="99.5" font-size="10" font-weight="500" fill="#141413" text-anchor="middle">GSM, GPRS, EDGE</text><rect x="178" y="70" width="100" height="40" rx="4" fill="#f0efeb" stroke="#5c5953" stroke-width="1.4"/><text x="228" y="87.5" font-size="10" font-weight="700" fill="#141413" text-anchor="middle">Unit 5</text><text x="228" y="99.5" font-size="10" font-weight="500" fill="#141413" text-anchor="middle">Antennas, SAR</text><line x1="104" y1="28" x2="119" y2="28" stroke="#141413" stroke-width="1.5"/><polygon points="119,28 112.7,25.0 112.7,31.0" fill="#141413"/><line x1="220" y1="28" x2="235" y2="28" stroke="#141413" stroke-width="1.5"/><polygon points="235,28 228.7,25.0 228.7,31.0" fill="#141413"/><line x1="286" y1="48" x2="286" y2="59" stroke="#141413" stroke-width="1.5" /><line x1="286" y1="59" x2="112" y2="59" stroke="#141413" stroke-width="1.5" /><line x1="112" y1="59" x2="112" y2="69" stroke="#141413" stroke-width="1.5"/><polygon points="112,69 115.0,62.7 109.0,62.7" fill="#141413"/><line x1="162" y1="90" x2="177" y2="90" stroke="#141413" stroke-width="1.5"/><polygon points="177,90 170.7,87.0 170.7,93.0" fill="#141413"/></svg></div>
+</div>
+<div class="item">
+  <h3>2. Jump to Any Topic</h3>
+  <div class="map-grid">
+    <button class="map-node" type="button" onclick="switchTab('learn'); document.getElementById('learnSearch').value='cellular system'; renderLearn();"><div class="mn-top">Unit 1</div><div class="mn-title">Cellular System</div><div class="mn-sub">MS, BS, MSC, PSTN, channels</div></button>
+    <button class="map-node" type="button" onclick="switchTab('learn'); document.getElementById('learnSearch').value='wlan'; renderLearn();"><div class="mn-top">Unit 1</div><div class="mn-title">Call Timing and WLAN</div><div class="mn-sub">Call steps, Wi-Fi, WiMAX</div></button>
+    <button class="map-node" type="button" onclick="switchTab('learn'); document.getElementById('learnSearch').value='hexagon'; renderLearn();"><div class="mn-top">Unit 2</div><div class="mn-title">Frequency Reuse</div><div class="mn-sub">Hexagon, cluster, capacity</div></button>
+    <button class="map-node" type="button" onclick="switchTab('learn'); document.getElementById('learnSearch').value='interference'; renderLearn();"><div class="mn-top">Unit 2</div><div class="mn-title">Interference</div><div class="mn-sub">CCI, ACI, Q ratio</div></button>
+    <button class="map-node" type="button" onclick="switchTab('learn'); document.getElementById('learnSearch').value='sectoring'; renderLearn();"><div class="mn-top">Unit 2</div><div class="mn-title">Splitting and Sectoring</div><div class="mn-sub">More capacity</div></button>
+    <button class="map-node" type="button" onclick="switchTab('learn'); document.getElementById('learnSearch').value='break before make'; renderLearn();"><div class="mn-top">Unit 2</div><div class="mn-title">Handoff</div><div class="mn-sub">Hard, soft, MAHO</div></button>
+    <button class="map-node" type="button" onclick="switchTab('learn'); document.getElementById('learnSearch').value='volte'; renderLearn();"><div class="mn-top">Unit 3</div><div class="mn-title">1G to 5G</div><div class="mn-sub">LTE, VoLTE, AMPS</div></button>
+    <button class="map-node" type="button" onclick="switchTab('learn'); document.getElementById('learnSearch').value='gsm architecture'; renderLearn();"><div class="mn-top">Unit 4</div><div class="mn-title">GSM Architecture</div><div class="mn-sub">BSS, NSS, HLR, VLR</div></button>
+    <button class="map-node" type="button" onclick="switchTab('learn'); document.getElementById('learnSearch').value='pcss'; renderLearn();"><div class="mn-top">Unit 4</div><div class="mn-title">GPRS, EDGE, PCSS</div><div class="mn-sub">Packet data on GSM</div></button>
+    <button class="map-node" type="button" onclick="switchTab('learn'); document.getElementById('learnSearch').value='pifa'; renderLearn();"><div class="mn-top">Unit 5</div><div class="mn-title">Antennas</div><div class="mn-sub">PIFA, SAR, tower</div></button>
+  </div>
+</div>
+<div class="item">
+  <h3>3. Safest 5 Choices in Exam Hall</h3>
+  <div class="flow-strip">
+    <div class="flow-step"><b>1. Handoff:</b> Definition + graph + hard vs soft table + MAHO.</div>
+    <div class="flow-step"><b>2. GSM:</b> Block diagram + one line for BTS, BSC, HLR, VLR, AUC, EIR.</div>
+    <div class="flow-step"><b>3. Hexagon and reuse:</b> 3 reasons + reuse diagram + 70 / 700 / 2800 numerical.</div>
+    <div class="flow-step"><b>4. Generations:</b> 3G/4G/5G table + LTE vs VoLTE + AMPS 840 / 885 MHz.</div>
+    <div class="flow-step"><b>5. Antennas:</b> PIFA diagram + SAR + tower antennas.</div>
+  </div>
+</div>
+
+  </section>
+</main>
+
+<nav class="bottom-nav" aria-label="Bottom navigation">
+  <button class="bnav-btn active" data-tab="pass"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9"/></svg><span>Pass Plan</span></button>
+  <button class="bnav-btn" data-tab="learn"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>Notes</span></button>
+  <button class="bnav-btn" data-tab="quiz"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m8 12 2.5 2.5L16 9"/></svg><span>MCQs</span></button>
+  <button class="bnav-btn" data-tab="big"><svg viewBox="0 0 24 24"><path d="M9 5h11M9 12h11M9 19h11M4 5h.01M4 12h.01M4 19h.01"/></svg><span>Long Qs</span></button>
+  <button class="bnav-btn" data-tab="mock"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg><span>Mock</span></button>
+  <button class="bnav-btn" data-tab="sheet"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h13"/></svg><span>Maths</span></button>
+</nav>
+
+<script>
+// Small diagram helper: b = box, a = arrow, l = line, t = text, p = path, c = circle
+const INK = { k: ["#ffffff", "#141413"], g: ["#eaf5ee", "#166534"], t: ["#e6f0f0", "#0f5c5c"], o: ["#fbf3e4", "#92400e"], r: ["#fcecec", "#991b1b"], n: ["#f0efeb", "#5c5953"] };
+function DS(h, els) {
+  const body = els.map(e => {
+    if (e[0] === "b") {
+      const [, x, y, w, bh, txt, c = "t"] = e, ls = String(txt).split("|"), y0 = y + bh / 2 - (ls.length - 1) * 6 + 3.5;
+      return `<rect x="${x}" y="${y}" width="${w}" height="${bh}" rx="4" fill="${INK[c][0]}" stroke="${INK[c][1]}" stroke-width="1.4"/>` + ls.map((s, i) => `<text x="${x + w / 2}" y="${y0 + i * 12}" font-size="10" font-weight="${i ? 500 : 700}" fill="#141413" text-anchor="middle">${s}</text>`).join("");
+    }
+    if (e[0] === "a") {
+      const [, x1, y1, x2, y2, c = "k"] = e, a = Math.atan2(y2 - y1, x2 - x1), p = (r, d) => `${(x2 - r * Math.cos(a + d)).toFixed(1)},${(y2 - r * Math.sin(a + d)).toFixed(1)}`;
+      return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${INK[c][1]}" stroke-width="1.5"/><polygon points="${x2},${y2} ${p(7, 0.45)} ${p(7, -0.45)}" fill="${INK[c][1]}"/>`;
+    }
+    if (e[0] === "l") return `<line x1="${e[1]}" y1="${e[2]}" x2="${e[3]}" y2="${e[4]}" stroke="${INK[e[5] || "k"][1]}" stroke-width="1.5" ${e[6] ? 'stroke-dasharray="4,3"' : ""}/>`;
+    if (e[0] === "t") return `<text x="${e[1]}" y="${e[2]}" font-size="${e[6] || 10}" font-weight="600" fill="${INK[e[5] || "k"][1]}" text-anchor="${e[4] || "start"}">${e[3]}</text>`;
+    if (e[0] === "p") return `<path d="${e[1]}" fill="${e[3] || "none"}" stroke="${INK[e[2] || "k"][1]}" stroke-width="1.7"/>`;
+    return `<circle cx="${e[1]}" cy="${e[2]}" r="${e[3]}" fill="${INK[e[4] || "k"][0]}" stroke="${INK[e[4] || "k"][1]}" stroke-width="1.4"/>`;
+  }).join("");
+  return `<svg viewBox="0 0 340 ${h}" width="100%" style="max-width:520px" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+}
+function D(h, els, cap) { return `<div class="svg-box">${DS(h, els)}${cap ? `<div style="font-size:12.5px; color:#5c5953; margin-top:4px; text-align:left;">${cap}</div>` : ""}</div>`; }
+const EQ = s => `<div class="ps-eq">${s}</div>`;
+const CODE = s => `<pre class="ps-code">${s.trim().replace(/&/g, "&amp;").replace(/</g, "&lt;")}</pre>`;
+const TBL = rows => `<div class="table-wrap"><table>${rows.map((r, i) => `<tr>${r.map(c => i ? `<td>${c}</td>` : `<th>${c}</th>`).join("")}</tr>`).join("")}</table></div>`;
+
+const Q_ = (id, year, q, opts, ans, reason) => ({ id, year, q, opts, ans, reason });
+const PYQ_MCQS = [
+  Q_(1, "Jan 26", "A half-duplex system allows communication in ____.", ["Both directions at the same time", "One direction at a time", "One fixed direction only", "No direction"], 1, "Both sides can talk, but only one at a time, like a walkie-talkie."),
+  Q_(2, "Jan 26", "A mobile communication network is also called a ____.", ["Cellular network", "Mobile network", "Both (a) and (b)", "Landline network"], 2, "The service area is divided into cells, so both names are used."),
+  Q_(3, "Jan 26", "In 1G, 2G, 3G, 4G and 5G, the letter G stands for ____.", ["Global", "Generation", "Gateway", "Group"], 1, "Each G is a new generation of mobile technology."),
+  Q_(4, "24, 26", "MTSO stands for ____.", ["Mobile Telephone Switching Office", "Mobile Transmission Service Office", "Main Telephone Switching Office", "Mobile Tower Switching Operator"], 0, "MTSO is another name for the MSC. It switches calls and controls all base stations."),
+  Q_(5, "Jan 26", "MIN stands for ____.", ["Mobile Internet Number", "Mobile Identification Number", "Main Identity Number", "Mobile Interface Network"], 1, "MIN is the subscriber's telephone number stored in the phone."),
+  Q_(6, "23, 26", "Transferring an ongoing call from one base station to another is called ____.", ["Roaming", "Paging", "Handoff", "Sectoring"], 2, "The call moves to a new cell's channel without being disconnected."),
+  Q_(7, "24, 26", "The best shape of a cell for coverage is ____.", ["Circle", "Square", "Triangle", "Hexagon"], 3, "A hexagon is closest to a circle and fits together without gaps or overlap."),
+  Q_(8, "Jan 26", "The advantage of frequency reuse is ____.", ["Increased capacity", "Better use of limited spectrum", "Larger service area with the same channels", "All of these"], 3, "The same frequencies are used again in distant cells, so more users are served."),
+  Q_(9, "Jan 26", "GPRS stands for ____.", ["General Packet Radio Service", "Global Packet Radio System", "General Public Radio Service", "Global Position Radio Service"], 0, "GPRS adds packet-switched data to GSM."),
+  Q_(10, "24, 26", "AMPS stands for ____.", ["Analog Mobile Packet System", "Advanced Mobile Phone System", "Advanced Mode Phone Service", "Automatic Mobile Phone System"], 1, "AMPS is the first generation (1G) analog cellular system."),
+  Q_(11, "Jan 26", "BTS stands for ____.", ["Base Transceiver Station", "Base Transmission System", "Basic Tower Station", "Base Telephone Station"], 0, "BTS is the tower equipment that sends and receives radio signals to mobiles."),
+  Q_(12, "Jan 26", "VLR stands for ____.", ["Voice Location Register", "Visitor Location Register", "Virtual Location Register", "Visitor Line Register"], 1, "VLR temporarily stores data of subscribers who are now in its area."),
+  Q_(13, "Jan 26", "2G with GPRS is called ____.", ["2.5G", "2.75G", "3G", "3.5G"], 0, "GPRS adds packet data to 2G, so it lies between 2G and 3G."),
+  Q_(14, "24, 26", "VoLTE stands for ____.", ["Video over Long Term Evolution", "Voice over Long Term Evolution", "Voice on Low Transmission Energy", "Voice over Local Telephone Exchange"], 1, "VoLTE carries voice calls as data packets on the 4G LTE network."),
+  Q_(15, "Jan 26", "SAR stands for ____.", ["Signal Absorption Ratio", "Standard Antenna Rate", "Specific Absorption Rate", "Specific Antenna Radiation"], 2, "SAR is the RF power absorbed per kg of body tissue, in W/kg."),
+  Q_(16, "Mar 23", "Centre-excited cells use ____ antennas.", ["Omnidirectional", "Sectored directional", "Parabolic", "Yagi-Uda"], 0, "The base station is at the centre, so it must radiate equally in all directions."),
+  Q_(17, "Mar 23", "Capacity of a cellular system can be increased by ____.", ["Increasing transmitter power", "More base stations and frequency reuse", "Using larger cells", "Raising the antenna height"], 1, "More, smaller cells reuse the same channels more times."),
+  Q_(18, "Mar 23", "Delay in handoff is caused by ____.", ["Weak signal", "High traffic", "Unavailability of channels", "All of these"], 3, "Each of these makes the system wait before the call can be shifted."),
+  Q_(19, "Mar 23", "Mobile assisted handoff (MAHO) gives ____.", ["Faster handoff", "Less load on the MSC", "Suitability for microcells", "All of these"], 3, "The mobile itself measures neighbour signals, so the decision is quick."),
+  Q_(20, "Mar 23", "WiMAX stands for ____.", ["Wireless Maximum Access", "Worldwide Interoperability for Microwave Access", "Wide Internet for Mobile Access", "Worldwide Internet Microwave Exchange"], 1, "WiMAX (IEEE 802.16) gives city-wide wireless broadband."),
+  Q_(21, "23, 24", "The database that permanently stores GSM subscriber information is ____.", ["VLR", "EIR", "HLR", "BSC"], 2, "HLR = Home Location Register. It holds the permanent subscriber record."),
+  Q_(22, "Mar 23", "GSM is an example of a ____ cellular system.", ["TDMA", "CDMA", "OFDMA", "Analog FDMA"], 0, "Each 200 kHz GSM carrier is shared by 8 time slots (TDMA)."),
+  Q_(23, "Mar 23", "EDGE stands for ____.", ["Enhanced Data rates for GSM Evolution", "Extended Data GSM Environment", "Enhanced Digital GSM Equipment", "Electronic Data for Global Evolution"], 0, "EDGE uses 8-PSK to raise the data rate of GSM (2.75G)."),
+  Q_(24, "Mar 23", "The GSM-900 uplink band is ____.", ["935 to 960 MHz", "890 to 915 MHz", "824 to 849 MHz", "1710 to 1785 MHz"], 1, "Mobile to base is 890 to 915 MHz. The downlink is 935 to 960 MHz."),
+  Q_(25, "Mar 23", "Functional units of the NSS in GSM are ____.", ["MSC", "HLR", "VLR", "All of these"], 3, "NSS does switching and keeps databases: MSC, HLR, VLR, AUC and EIR."),
+  Q_(26, "Dec 24", "The main purpose of handoff is to ____.", ["Increase transmitter power", "Maintain link quality", "Reduce the number of cells", "Charge the user"], 1, "The call moves to a stronger base station before it drops."),
+  Q_(27, "Dec 24", "The main objective of the cell concept is ____.", ["Frequency reuse", "Higher tower height", "Larger power", "Longer calls"], 0, "Small cells let the same frequencies be used again far away."),
+  Q_(28, "Dec 24", "Which company first introduced the handheld mobile phone?", ["Nokia", "Samsung", "Motorola", "Apple"], 2, "Motorola (Martin Cooper) made the first handheld mobile call in 1973."),
+  Q_(29, "Dec 24", "Mobile technologies in use in 2021 are mainly ____.", ["1G only", "1G and 2G", "4G and 5G", "6G"], 2, "4G was widespread and 5G was being launched in 2021."),
+  Q_(30, "Dec 24", "IMEI stands for ____.", ["International Mobile Equipment Identity", "Indian Mobile Equipment Identity", "International Mobile Electronic Index", "Internal Mobile Equipment Information"], 0, "IMEI is the unique number of the handset. EIR uses it to block stolen phones."),
+  Q_(31, "Dec 24", "GPS stands for ____.", ["General Packet System", "Global Positioning System", "Global Phone Service", "Geographic Position Signal"], 1, "GPS finds a location using satellite signals."),
+  Q_(32, "Dec 24", "GPRS is used in which generation?", ["1G", "2G", "4G", "5G"], 1, "GPRS is an upgrade of 2G GSM, so it is often called 2.5G."),
+  Q_(33, "Dec 24", "User data in GSM is stored in the ____.", ["Battery", "SIM", "Antenna", "BTS"], 1, "The SIM stores the IMSI and the secret key Ki, which identify the user."),
+  Q_(34, "Dec 24", "The number of subscribers one cell can serve is ____.", ["Unlimited", "Limited", "Zero", "Always 1000"], 1, "Each cell has a fixed number of channels, so its users are limited."),
+  Q_(35, "Dec 24", "A hexagonal cell is used because ____.", ["It needs fewer cells", "It is nearly circular", "It leaves no gap or overlap", "All of these"], 3, "A hexagon has the largest area among shapes that fit without gaps.")
+];
+const PRED_MCQS = [
+  Q_(101, "Unit 2", "Interference between cells using the same frequency is ____.", ["Adjacent channel interference", "Co-channel interference", "Thermal noise", "Intermodulation"], 1, "Co-channel cells reuse the same frequency set."),
+  Q_(102, "Unit 2", "Interference from a neighbouring frequency channel is ____.", ["Co-channel interference", "Adjacent channel interference", "Fading", "Path loss"], 1, "Imperfect receiver filters let nearby frequencies leak in."),
+  Q_(103, "Unit 2", "The co-channel reuse ratio Q for cluster size N is ____.", ["√(3N)", "3N", "N²", "√N ÷ 3"], 0, "Q = D/R = √(3N)."),
+  Q_(104, "Unit 2", "Which is NOT a possible cluster size?", ["3", "4", "5", "7"], 2, "N = i² + ij + j² can give 3, 4 and 7, but never 5."),
+  Q_(105, "Unit 2", "Soft handoff is ____.", ["Break before make", "Make before break", "Never used", "Used only in 1G"], 1, "The phone joins the new base station before leaving the old one (CDMA)."),
+  Q_(106, "Unit 2", "120° sectoring reduces first-tier co-channel interferers from 6 to ____.", ["5", "4", "3", "2"], 3, "With directional antennas, only 2 of the 6 co-channel cells interfere."),
+  Q_(107, "Unit 3", "The bandwidth of one AMPS channel is ____.", ["10 kHz", "30 kHz", "200 kHz", "5 MHz"], 1, "AMPS uses 30 kHz FM channels. N-AMPS uses 10 kHz."),
+  Q_(108, "Unit 4", "One GSM carrier has a bandwidth of ____ and ____ time slots.", ["30 kHz, 3", "200 kHz, 8", "5 MHz, 8", "25 kHz, 4"], 1, "GSM uses 200 kHz carriers with 8 TDMA slots each."),
+  Q_(109, "Unit 4", "Which unit controls several BTSs and manages radio channels?", ["HLR", "BSC", "AUC", "EIR"], 1, "BSC = Base Station Controller, part of the BSS."),
+  Q_(110, "Unit 3", "LTE uses ____ in the downlink.", ["FDMA", "TDMA", "OFDMA", "CDMA"], 2, "OFDMA gives high speed and resists multipath fading."),
+  Q_(111, "Unit 5", "PIFA stands for ____.", ["Planar Inverted-F Antenna", "Parabolic Inverted Feed Antenna", "Phase Inverted Field Antenna", "Printed Internal Flat Antenna"], 0, "Its side view looks like an inverted letter F. It fits inside phones."),
+  Q_(112, "Unit 5", "The length of a half-wave dipole at 900 MHz is about ____.", ["33 cm", "16.7 cm", "8.3 cm", "1 m"], 1, "λ = 3×10⁸ ÷ 9×10⁸ = 0.333 m, and half of it is 16.7 cm.")
+];
+
+const hexP = (x, y, r) => "M" + [0, 60, 120, 180, 240, 300].map(d => `${(x + r * Math.cos(d * Math.PI / 180)).toFixed(1)},${(y + r * Math.sin(d * Math.PI / 180)).toFixed(1)}`).join(" L") + " Z";
+const ring = (x, y, r) => [[x, y], ...[30, 90, 150, 210, 270, 330].map(d => [x + Math.sqrt(3) * r * Math.cos(d * Math.PI / 180), y + Math.sqrt(3) * r * Math.sin(d * Math.PI / 180)])];
+const cluster = (x, y) => ring(x, y, 22).flatMap(([a, b], i) => [["p", hexP(a, b, 22), i ? "n" : "r", i ? "#ffffff" : "#fcecec"], ["t", a, b + 4, "ABCDEFG"[i], "middle", i ? "k" : "r", 11]]);
+const ladder = names => names.flatMap((n, i) => [["b", 2 + i * 68, 6, 64, 28, n, i === 2 ? "o" : i === 0 || i === 4 ? "g" : "t"], ["l", 34 + i * 68, 34, 34 + i * 68, 272, "n", 1]]);
+const msg = (from, to, y, txt) => { const a = 34 + from * 68, b = 34 + to * 68; return [["a", a, y, b, y], ["t", (a + b) / 2, y - 4, txt, "middle", "k", 9]]; };
+
+const BIG_DIAGRAMS = {
+  b1: { cap: "Mobile talks to the base station by radio. The MSC (MTSO) connects all base stations to each other and to the PSTN.", svg: DS(150, [
+    ["b", 6, 12, 58, 32, "Mobile|(MS 1)", "g"], ["b", 104, 12, 62, 32, "Base|station 1", "t"], ["b", 6, 100, 58, 32, "Mobile|(MS 2)", "g"], ["b", 104, 100, 62, 32, "Base|station 2", "t"],
+    ["b", 204, 50, 58, 42, "MSC|(MTSO)", "o"], ["b", 288, 50, 48, 42, "PSTN|landline", "n"],
+    ["a", 66, 23, 102, 23], ["a", 102, 35, 66, 35], ["a", 66, 111, 102, 111], ["a", 102, 123, 66, 123], ["l", 166, 28, 204, 60], ["l", 166, 116, 204, 82], ["l", 262, 71, 288, 71],
+    ["t", 84, 17, "RVC", "middle", "n", 9], ["t", 84, 48, "FVC", "middle", "n", 9], ["t", 84, 105, "RCC", "middle", "n", 9], ["t", 84, 136, "FCC", "middle", "n", 9]]) },
+  b3: { cap: "Three clusters of N = 7. Cells with the same letter (all A cells) use the same frequencies. D = distance between two A cells, R = cell radius.", svg: DS(186, [...cluster(60, 65), ...cluster(159, 84), ...cluster(258, 103), ["a", 110, 75, 150, 83, "r"], ["a", 110, 75, 69, 67, "r"], ["t", 100, 16, "Red arrow = reuse distance D", "start", "r", 11], ["t", 60, 150, "Cluster 1", "middle"], ["t", 159, 170, "Cluster 2", "middle"], ["t", 258, 182, "Cluster 3", "middle"]]) },
+  b5: { cap: "Left: one big cell is divided into small cells of radius R/2. Right: one cell is divided into three 120° sectors with directional antennas.", svg: DS(140, [
+    ...ring(85, 64, 19).map(([x, y]) => ["p", hexP(x, y, 19), "g", "#eaf5ee"]), ["p", hexP(85, 64, 38), "r"], ["t", 85, 133, "Cell splitting", "middle", "k", 11],
+    ["p", hexP(250, 64, 50), "t", "#e6f0f0"], ["l", 250, 64, 300, 64, "t"], ["l", 250, 64, 225, 20.7, "t"], ["l", 250, 64, 225, 107.3, "t"], ["c", 250, 64, 4, "o"],
+    ["t", 262, 44, "S1", "middle"], ["t", 224, 68, "S2", "middle"], ["t", 262, 92, "S3", "middle"], ["t", 250, 133, "Sectoring (120°)", "middle", "k", 11]]) },
+  b6: { cap: "As the mobile moves right, BS1 becomes weak and BS2 becomes strong. Handoff is done before the signal falls to the minimum usable level.", svg: DS(172, [
+    ["a", 40, 140, 40, 12], ["a", 40, 140, 326, 140], ["p", "M50,28 C120,38 200,80 310,126", "r"], ["p", "M50,126 C160,90 240,42 310,28", "g"], ["l", 40, 112, 318, 112, "n", 1],
+    ["l", 215, 24, 215, 140, "o", 1], ["t", 56, 22, "BS1 signal", "start", "r"], ["t", 312, 22, "BS2 signal", "end", "g"], ["t", 210, 20, "Handoff here", "middle", "o"], ["t", 128, 124, "Minimum level", "middle", "n", 9],
+    ["t", 34, 74, "Signal", "end", "k", 9], ["t", 180, 158, "Distance (mobile moves from BS1 to BS2)", "middle"]]) },
+  b7: { cap: "1–2: caller sends MIN, ESN and dialled number on RCC. 3–4: MSC pages the called mobile on FCC. 5–6: it replies on RCC. 7–8: MSC assigns voice channels. 9: phone rings. 10: talk on FVC and RVC.", svg: DS(284, [...ladder(["Mobile 1|caller", "BS 1", "MSC", "BS 2", "Mobile 2|called"]),
+    ...msg(0, 1, 52, "1 Request"), ...msg(1, 2, 70, "2 Request"), ...msg(2, 3, 88, "3 Page"), ...msg(3, 4, 106, "4 Page"), ...msg(4, 3, 124, "5 Reply"), ...msg(3, 2, 142, "6 Reply"),
+    ...msg(2, 1, 160, "7 Channel"), ...msg(2, 3, 160, "7 Channel"), ...msg(1, 0, 178, "8 Channel"), ...msg(3, 4, 178, "8 Channel"), ...msg(3, 4, 200, "9 Ring"), ...msg(4, 3, 220, "Answer"),
+    ["b", 34, 240, 272, 24, "10 Conversation on voice channels", "g"]]) },
+  b8: { cap: "Each access point and its stations form a BSS. Several BSSs joined by the distribution system (wired LAN) form an ESS.", svg: DS(178, [
+    ["b", 125, 6, 90, 24, "Internet", "n"], ["b", 125, 44, 90, 26, "Router / switch", "o"], ["l", 170, 30, 170, 44], ["l", 80, 57, 125, 57], ["l", 215, 57, 260, 57], ["a", 80, 57, 80, 88], ["a", 260, 57, 260, 88],
+    ["b", 40, 90, 80, 26, "Access point 1", "t"], ["b", 220, 90, 80, 26, "Access point 2", "t"], ["b", 14, 138, 56, 24, "Laptop", "g"], ["b", 90, 138, 56, 24, "Phone", "g"], ["b", 194, 138, 56, 24, "Printer", "g"], ["b", 270, 138, 56, 24, "Laptop", "g"],
+    ["l", 68, 116, 44, 138, "t", 1], ["l", 94, 116, 116, 138, "t", 1], ["l", 248, 116, 224, 138, "t", 1], ["l", 274, 116, 296, 138, "t", 1], ["t", 80, 175, "BSS 1", "middle"], ["t", 260, 175, "BSS 2", "middle"]]) },
+  b9: { cap: "MS talks to BTS by radio (Um interface). BTS to BSC is the Abis interface and BSC to MSC is the A interface.", svg: DS(206, [
+    ["b", 4, 70, 48, 36, "MS|ME + SIM", "g"], ["b", 80, 40, 44, 28, "BTS", "t"], ["b", 80, 108, 44, 28, "BTS", "t"], ["b", 144, 72, 42, 32, "BSC", "t"], ["b", 214, 72, 46, 32, "MSC", "o"], ["b", 288, 72, 48, 32, "PSTN", "n"],
+    ["a", 52, 80, 79, 56], ["l", 52, 96, 80, 120], ["l", 124, 54, 144, 80], ["l", 124, 122, 144, 96], ["l", 186, 88, 214, 88], ["l", 260, 88, 288, 88],
+    ["b", 196, 14, 38, 26, "HLR", "o"], ["b", 244, 14, 38, 26, "VLR", "o"], ["l", 215, 40, 230, 72], ["l", 263, 40, 246, 72], ["b", 196, 136, 38, 26, "AUC", "o"], ["b", 244, 136, 38, 26, "EIR", "o"], ["l", 230, 104, 215, 136], ["l", 246, 104, 263, 136],
+    ["l", 74, 150, 190, 150, "t"], ["t", 132, 163, "BSS", "middle", "t"], ["l", 194, 170, 284, 170, "o"], ["t", 239, 182, "NSS", "middle", "o"], ["t", 65, 58, "Um", "middle", "n", 9], ["t", 143, 64, "Abis", "middle", "n", 9], ["t", 200, 83, "A", "middle", "n", 9], ["b", 74, 180, 110, 22, "OSS (monitoring)", "n"]]) },
+  b10: { cap: "GPRS adds two nodes to GSM: SGSN and GGSN. Voice still goes through the MSC, and data goes to the Internet.", svg: DS(122, [
+    ["b", 4, 48, 36, 28, "MS", "g"], ["b", 62, 48, 62, 28, "BTS + BSC", "t"], ["b", 160, 10, 46, 28, "MSC", "o"], ["b", 238, 10, 70, 28, "PSTN (voice)", "n"], ["b", 152, 84, 46, 28, "SGSN", "r"], ["b", 220, 84, 46, 28, "GGSN", "r"], ["b", 286, 84, 50, 28, "Internet", "n"],
+    ["a", 40, 62, 61, 62], ["a", 124, 56, 158, 28], ["a", 206, 24, 237, 24], ["a", 124, 68, 151, 92], ["a", 198, 98, 219, 98], ["a", 266, 98, 285, 98]]) },
+  b16: { cap: "Side view of a PIFA. The radiating plate, shorting pin and feed pin together look like an inverted F.", svg: DS(136, [
+    ["l", 50, 40, 290, 40, "r"], ["l", 50, 39, 290, 39, "r"], ["l", 20, 102, 320, 102, "k"], ["l", 20, 103, 320, 103, "k"], ["l", 50, 40, 50, 102, "o"], ["l", 105, 40, 105, 102, "t"],
+    ["t", 200, 32, "Radiating plate, about λ/4 long", "middle", "r"], ["t", 44, 74, "Short", "end", "o"], ["t", 112, 74, "Feed", "start", "t"], ["a", 250, 82, 250, 101], ["a", 250, 62, 250, 42], ["t", 258, 75, "Height h", "start", "k"], ["t", 170, 120, "Ground plane (phone circuit board)", "middle"]]) },
+  b17: { cap: "Microstrip patch antenna: a thin metal patch on a dielectric sheet, with a ground plane below.", svg: DS(150, [
+    ["p", "M40,100 L240,100 L310,50 L110,50 Z", "n", "#fbf3e4"], ["p", "M40,100 L40,114 L240,114 L310,64 L310,50", "n"], ["l", 240, 100, 240, 114, "n"], ["p", "M125,86 L205,86 L237,63 L157,63 Z", "r", "#fcecec"], ["p", "M84,100 L141,75", "o"],
+    ["t", 200, 40, "Dielectric substrate", "middle", "o"], ["t", 181, 79, "Patch", "middle", "r"], ["a", 60, 72, 102, 90, "o"], ["t", 30, 68, "Feed line", "start", "o"], ["a", 140, 132, 140, 116], ["t", 140, 145, "Ground plane (below)", "middle"]]) },
+  b19: { cap: "Top view: three panel antennas, each covering 120°, together cover the full 360° around the tower.", svg: DS(166, [
+    ["p", "M150,70 L95,20 L205,20 Z", "t", "#e6f0f0"], ["p", "M158,84 L215,58 L215,135 Z", "g", "#eaf5ee"], ["p", "M142,84 L85,58 L85,135 Z", "o", "#fbf3e4"], ["c", 150, 80, 8, "k"], ["t", 150, 36, "Sector 1", "middle"], ["t", 192, 100, "S2", "middle"], ["t", 106, 100, "S3", "middle"],
+    ["l", 150, 88, 150, 150, "n", 1], ["t", 150, 162, "Tower at the centre", "middle"], ["b", 240, 24, 92, 24, "Panel antenna", "t"], ["b", 240, 62, 92, 24, "Microwave dish", "o"], ["b", 240, 100, 92, 24, "GPS antenna", "g"]]) },
+  b21: { cap: "Call from a mobile to a landline. The MSC sends the dialled number to the PSTN, which rings the landline phone.", svg: DS(256, [...[["Mobile", "g"], ["Base|station", "t"], ["MSC", "o"], ["PSTN", "n"], ["Landline", "g"]].flatMap(([n, c], i) => [["b", 2 + i * 68, 6, 64, 28, n, c], ["l", 34 + i * 68, 34, 34 + i * 68, 206, "n", 1]]),
+    ...msg(0, 1, 52, "1 Request"), ...msg(1, 2, 70, "2 Request"), ...msg(2, 1, 88, "3 Channel"), ...msg(1, 0, 106, "4 Channel"), ...msg(2, 3, 124, "5 Number"), ...msg(3, 4, 142, "6 Ring"), ...msg(4, 3, 160, "7 Answer"), ...msg(3, 2, 178, "8 Connect"), ["b", 34, 212, 272, 24, "9 Conversation on voice channels", "g"]]) }
+};
+
+const NOTES = [
+  { id: "n1", tier: "T1", years: "23, 24, 26", title: "1. Cellular System and Basic Terms", en: "A city is divided into small cells. Each cell has a base station (tower). All towers are connected to one main office, the MSC, which connects the calls.", bn: "শহরটাকে ছোট ছোট এলাকায় ভাগ করা হয়, প্রতিটা এলাকা একটা <b>cell</b>। প্রতিটা cell-এ একটা টাওয়ার থাকে, তার নাম <b>Base Station</b>। সব টাওয়ার যুক্ত থাকে <b>MSC (MTSO)</b> নামের মূল অফিসের সাথে, যে কল জোড়া লাগায়। ল্যান্ডলাইনের নেটওয়ার্ক হলো <b>PSTN</b>।", html: `<ul><li><b>Forward channel:</b> base to mobile. <b>Reverse channel:</b> mobile to base.</li><li><b>Control channel (FCC, RCC):</b> sets up the call. <b>Voice channel (FVC, RVC):</b> carries the talk.</li></ul>` },
+  { id: "n2", tier: "T1", years: "23, 24, 26", title: "2. Hexagon Cell and Frequency Reuse", en: "Frequencies are limited. So the same frequencies are used again in cells that are far apart. This is frequency reuse, and it increases capacity.", bn: "ফ্রিকোয়েন্সি সীমিত, কিন্তু ব্যবহারকারী অনেক। তাই একই ফ্রিকোয়েন্সি দূরের অন্য cell-এ আবার ব্যবহার করা হয়, একে বলে <b>Frequency Reuse</b>। যে কয়টা cell মিলে সব ফ্রিকোয়েন্সি একবার ব্যবহার করে, তারা একটা <b>cluster (N)</b>। Hexagon প্রায় গোল, আর পাশাপাশি বসালে ফাঁক থাকে না।", html: `<div class="formula"><div class="math-row"><span>N = i² + ij + j²</span></div><div class="math-note">N = 3, 4, 7, 12 · Capacity = clusters × total channels per cluster</div></div>` },
+  { id: "n3", tier: "T1", years: "23, 24, 26", title: "3. Interference: CCI and ACI", en: "Co-channel interference comes from another cell using the same frequency. Adjacent channel interference comes from a neighbouring frequency.", bn: "<b>CCI</b>: একই ফ্রিকোয়েন্সি ব্যবহার করা দূরের cell থেকে আসা গোলমাল। কমাতে হলে cell দুটোর দূরত্ব বাড়াও। <b>ACI</b>: পাশের ফ্রিকোয়েন্সির সিগন্যাল ঢুকে পড়া। কমাতে হলে ভালো filter দাও, আর এক cell-এ পাশাপাশি channel দিও না।", html: `<div class="formula"><div class="math-row"><span>Q = D ÷ R = √(3N)</span></div><div class="math-note">Bigger Q means less co-channel interference, but lower capacity</div></div>` },
+  { id: "n4", tier: "T1", years: "24, 26", title: "4. Cell Splitting and Sectoring", en: "Both increase capacity. Splitting makes smaller cells with new towers. Sectoring divides a cell using directional antennas on the same tower.", bn: "ভিড় বাড়লে দুই উপায়। <b>Cell splitting</b>: বড় cell ভেঙে ছোট cell, নতুন টাওয়ার লাগে। <b>Sectoring</b>: একই টাওয়ারে directional antenna দিয়ে cell-কে ৩ বা ৬ ভাগ করা, নতুন টাওয়ার লাগে না, interference কমে।", html: `<ul><li>Radius halved: cell area becomes 1/4, so about 4 times more cells.</li><li>120° sectoring: interfering cells fall from 6 to 2.</li></ul>` },
+  { id: "n5", tier: "T1", years: "23, 24, 26", title: "5. Handoff", en: "When you move while talking, your call shifts from one tower to the next without cutting. That is handoff.", bn: "বাসে যেতে যেতে কথা বললে কল এক টাওয়ার থেকে আরেক টাওয়ারে চলে যায়, কল কাটে না। এটাই <b>Handoff</b>। <b>Hard</b>: আগে পুরোনোটা ছাড়ে, পরে নতুনটা ধরে (GSM)। <b>Soft</b>: আগে নতুনটা ধরে, পরে পুরোনোটা ছাড়ে (CDMA)। <b>MAHO</b>: ফোন নিজেই সিগন্যাল মেপে জানায়।", html: `<ul><li><b>Hard</b> = break before make.</li><li><b>Soft</b> = make before break.</li></ul>` },
+  { id: "n6", tier: "T1", years: "23, 24, 26", title: "6. GSM Architecture", en: "GSM has four parts: the mobile (MS), the radio part (BSS), the switching part (NSS) and the monitoring part (OSS).", bn: "GSM-এর ৪ ভাগ। <b>MS</b> = ফোন + SIM। <b>BSS</b> = BTS (টাওয়ার) + BSC (টাওয়ারের ম্যানেজার)। <b>NSS</b> = MSC + ডেটাবেস: HLR (স্থায়ী তথ্য), VLR (অস্থায়ী), AUC (আসল গ্রাহক কিনা), EIR (চোরাই ফোন কিনা)। <b>OSS</b> = নজরদারি।", html: `<div class="formula"><div class="math-row"><span>Uplink 890–915 MHz · Downlink 935–960 MHz</span></div><div class="math-note">200 kHz carrier · 8 time slots · 124 carriers</div></div>` },
+  { id: "n7", tier: "T1", years: "23, 24, 26", title: "7. GPRS, EDGE and PCSS", en: "GPRS added packet data to GSM (2.5G). EDGE made it faster with 8-PSK (2.75G). PCSS means personal communication services: calls, SMS and data for a person anywhere.", bn: "<b>GPRS</b> GSM-এ ইন্টারনেট আনল (2.5G), ডেটা packet হয়ে যায়। <b>EDGE</b> 8-PSK modulation দিয়ে গতি প্রায় ৩ গুণ করল (2.75G)। <b>PCSS</b> মানে ব্যক্তিকে ঘিরে সেবা: যেখানেই থাকো একই নম্বরে কল, SMS, ডেটা।", html: `<ul><li>GPRS: up to 171.2 kbps, new nodes SGSN and GGSN.</li><li>EDGE: 8-PSK, 3 bits per symbol, up to about 384 kbps.</li></ul>` },
+  { id: "n8", tier: "T1", years: "23, 24, 26", title: "8. 1G to 5G, LTE and VoLTE", en: "Each generation is faster: 1G voice, 2G SMS, 3G internet, 4G video, 5G machines and very low delay. LTE is 4G data. VoLTE is voice calls on that 4G network.", bn: "1G শুধু কথা (analog), 2G কথা + SMS, 3G ইন্টারনেট ও ভিডিও কল, 4G দ্রুত ভিডিও, 5G অতি দ্রুত ও প্রায় শূন্য দেরি। <b>LTE</b> হলো 4G ডেটা নেটওয়ার্ক, <b>VoLTE</b> হলো সেই নেটওয়ার্কেই HD কল।", html: `<ul><li>AMPS (1G): 30 kHz FM channels. N-AMPS: 10 kHz, so 3 times the channels.</li><li>AMPS reverse = 825 + 0.03N MHz, forward = reverse + 45 MHz.</li></ul>` },
+  { id: "n9", tier: "T2", years: "24, 26", title: "9. Call Timing, WLAN and Broadband", en: "Before you hear a ring, the phone, tower and MSC exchange messages. WLAN is Wi-Fi in a building. Wireless broadband is fast internet over a wide area.", bn: "রিং হওয়ার আগে ফোন, টাওয়ার আর MSC-র মধ্যে কয়েকটা মেসেজ যায়: request, page, reply, channel। <b>WLAN</b> মানে ঘর বা অফিসের Wi-Fi: Access Point + Station। <b>Wireless Broadband Access</b> মানে তার ছাড়া দ্রুত ইন্টারনেট, যেমন WiMAX, 4G, 5G।", html: `<ul><li>BSS = one access point and its stations. ESS = many BSSs joined together.</li><li>Wi-Fi standard: IEEE 802.11. WiMAX: IEEE 802.16.</li></ul>` },
+  { id: "n10", tier: "T1", years: "23, 24, 26", title: "10. Antennas: PIFA, Microstrip, SAR, Tower", en: "Phones hide small flat antennas inside, mostly PIFA. SAR tells how much radio power the body absorbs. Towers use panel antennas for sectors.", bn: "ফোনের ভেতরে লুকানো চ্যাপ্টা antenna থাকে, বেশিরভাগ <b>PIFA</b> (উল্টো F-এর মতো)। <b>Microstrip</b> হলো circuit board-এ ছাপা ধাতুর পাত। <b>SAR</b> বলে শরীর প্রতি কেজিতে কত radio power শোষণ করছে। টাওয়ারে থাকে <b>panel antenna</b>।", html: `<div class="formula"><div class="math-row"><span>SAR = σE² ÷ ρ (W/kg)</span></div><div class="math-note">India and USA limit: 1.6 W/kg, averaged over 1 g of tissue</div></div>` }
+];
+
+const B_ = (id, tier, years, marks, q, en, bn) => ({ id, tier, years, marks, q, en, bn });
+const BIG_QS = [
+  B_("b1", "T1", "Mar 23", "3+5m", "Draw the block diagram of a cellular system and explain each part.", "<b>MS:</b> the user's phone. <b>BS:</b> tower with transmitter, receiver and antenna; it serves one cell. <b>MSC (MTSO):</b> switches calls, controls all base stations, handles handoff and billing. <b>PSTN:</b> the landline network. The mobile and base station use radio channels; the BS and MSC use cable, fibre or microwave links.", "<b>MS</b> = ফোন। <b>BS</b> = টাওয়ার, একটা cell সামলায়। <b>MSC (MTSO)</b> = মূল অফিস: কল জোড়ে, handoff ও billing করে। <b>PSTN</b> = ল্যান্ডলাইন নেটওয়ার্ক। ফোন থেকে টাওয়ার রেডিওতে, টাওয়ার থেকে MSC তার বা মাইক্রোওয়েভে।"),
+  B_("b2", "T1", "23, 24", "2m each", "Define: MSC, MTSO, PSTN, BS, MS, forward channel, reverse channel.", "<b>MSC:</b> Mobile Switching Centre, connects and controls calls. <b>MTSO:</b> Mobile Telephone Switching Office, another name for MSC. <b>PSTN:</b> Public Switched Telephone Network (landlines). <b>BS:</b> fixed station of a cell with antenna and transceivers. <b>MS:</b> the user's mobile unit. <b>Forward channel:</b> BS to MS (downlink). <b>Reverse channel:</b> MS to BS (uplink).", "<b>MSC/MTSO</b>: কল জোড়ার মূল অফিস। <b>PSTN</b>: ল্যান্ডলাইন। <b>BS</b>: টাওয়ার। <b>MS</b>: ফোন। <b>Forward channel</b>: টাওয়ার → ফোন। <b>Reverse channel</b>: ফোন → টাওয়ার।"),
+  B_("b3", "T1", "23, 26", "2+3+3m", "Why is a hexagonal cell used? Explain frequency reuse and how it increases capacity.", "<b>Hexagon:</b> closest to a circle, no gaps or overlap, largest area so fewer cells. <b>Frequency reuse:</b> the same channel set is used again in cells far enough apart. If a cluster has N cells and S channels, and it is repeated M times, capacity C = M × S. More clusters give more capacity from the same spectrum.", "<b>Hexagon</b>: প্রায় গোল, ফাঁক বা overlap নেই, কম cell লাগে। <b>Frequency reuse</b>: একই channel দূরের cell-এ আবার ব্যবহার। একটা cluster-এ S channel আর cluster M বার থাকলে মোট capacity <b>C = M × S</b>।"),
+  B_("b4", "T1", "23, 24, 26", "4m", "Explain co-channel interference and adjacent channel interference.", "<b>CCI:</b> interference from cells using the same frequency. Reduced by larger distance D, larger N, and sectoring. Q = D/R = √(3N). Raising power does not help. <b>ACI:</b> interference from nearby frequencies due to imperfect filters. Reduced by good filters, guard bands, and keeping channels of one cell far apart in frequency.", "<b>CCI</b>: একই ফ্রিকোয়েন্সির cell থেকে। কমে দূরত্ব D বা N বাড়ালে, আর sectoring করলে। Power বাড়ালে কমে না। <b>ACI</b>: পাশের ফ্রিকোয়েন্সি থেকে। কমে ভালো filter, guard band আর দূরে দূরে channel দিলে।"),
+  B_("b5", "T1", "24, 26", "4m", "What are cell splitting and sectoring? Compare them.", "<b>Splitting:</b> a crowded cell is divided into smaller cells, each with its own low-power base station. Radius R/2 gives about 4 times the cells. <b>Sectoring:</b> one cell is divided into 3 (120°) or 6 (60°) sectors using directional antennas. Splitting needs new sites; sectoring uses the same tower and reduces co-channel interference.", "<b>Splitting</b>: বড় cell ভেঙে ছোট cell, নতুন টাওয়ার, capacity প্রায় ৪ গুণ। <b>Sectoring</b>: একই টাওয়ারে directional antenna, ৩ বা ৬ ভাগ, interference কমে।"),
+  B_("b6", "T1", "23, 24, 26", "8m", "What is handoff? Explain handoff strategies and compare hard and soft handoff.", "Handoff transfers an ongoing call from one base station to another. <b>Strategies:</b> network controlled (1G, MSC decides), mobile assisted (2G GSM, mobile measures and reports), soft handoff (CDMA). <b>Hard:</b> break before make, one BS at a time, small gap. <b>Soft:</b> make before break, two or more BS together, no gap, uses more channels.", "চলতে চলতে কল এক টাওয়ার থেকে আরেকটায় যাওয়াই <b>handoff</b>। Network controlled (1G), <b>MAHO</b> (GSM), soft (CDMA)। <b>Hard</b>: আগে ছাড়ে পরে ধরে। <b>Soft</b>: আগে ধরে পরে ছাড়ে, কলে ফাঁক নেই।"),
+  B_("b7", "T1", "Jan 26", "5m", "Draw the timing diagram of a call from one mobile to another mobile.", "1) Caller sends MIN, ESN and the dialled number on the reverse control channel (RCC). 2) BS passes it to the MSC. 3) MSC pages the called mobile through base stations on the FCC. 4) Called mobile replies on the RCC. 5) MSC assigns voice channels to both. 6) Called phone rings. 7) User answers, and talk goes on FVC and RVC.", "ধাপ: request (RCC) → MSC → page (FCC) → reply (RCC) → voice channel দেওয়া → ring → কথা (FVC ও RVC)।"),
+  B_("b21", "T1", "Dec 24", "6m", "Draw the timing diagram of a call from a mobile to a landline.", "Mobile sends the request on the RCC. BS sends it to the MSC. MSC checks the user and assigns a voice channel. MSC sends the dialled number to the PSTN. PSTN rings the landline. When it is answered, the PSTN and MSC join the path and conversation starts.", "এখানে paging লাগে না। MSC নম্বরটা <b>PSTN</b>-কে দেয়, PSTN ল্যান্ডলাইনে রিং দেয়, ফোন তুললে লাইন জোড়া হয়।"),
+  B_("b8", "T2", "24, 26", "2–3m", "Explain WLAN architecture and wireless broadband access.", "<b>WLAN:</b> stations connect by radio to an access point (AP). One AP and its stations form a BSS. Many BSSs joined by a distribution system form an ESS. Without an AP it is ad hoc (IBSS). Standard: IEEE 802.11, 2.4 and 5 GHz. <b>Wireless broadband access:</b> high-speed internet without cable over a wide area, such as WiMAX, 4G and 5G.", "<b>WLAN</b>: Station + Access Point = BSS। কয়েকটা BSS জুড়লে ESS। AP ছাড়া হলে ad hoc। <b>Wireless broadband</b>: তার ছাড়া দ্রুত ইন্টারনেট (WiMAX, 4G, 5G)।"),
+  B_("b9", "T1", "23, 24, 26", "6–8m", "Draw and explain the GSM architecture (BSC, BTS, HLR, VLR, AUC, EIR).", "<b>MS:</b> phone + SIM. <b>BSS:</b> BTS (radio link) and BSC (controls BTSs, channels, handoff). <b>NSS:</b> MSC (switching), HLR (permanent data), VLR (temporary data of visitors), AUC (authentication keys), EIR (IMEI list, blocks stolen phones). <b>OSS:</b> operation and maintenance.", "<b>MS</b> = ফোন + SIM। <b>BSS</b> = BTS + BSC। <b>NSS</b> = MSC, HLR (স্থায়ী), VLR (অস্থায়ী), AUC (পরিচয় যাচাই), EIR (চোরাই ফোন)। <b>OSS</b> = দেখভাল।"),
+  B_("b10", "T1", "23, 24, 26", "2–4m", "GSM services and GPRS features. Compare GPRS with GSM.", "<b>GSM services:</b> teleservices (voice, SMS, fax), bearer services (data), supplementary services (call waiting, forwarding, barring, caller ID). <b>GPRS:</b> packet switched, always on, charged by data volume, up to 171.2 kbps, uses SGSN and GGSN. <b>GSM data:</b> circuit switched, 9.6 kbps, charged by time.", "<b>GSM service</b>: tele (কথা, SMS), bearer (ডেটা), supplementary (call waiting, forwarding)। <b>GPRS</b>: packet, সবসময় চালু, যত MB তত টাকা, 171.2 kbps পর্যন্ত। সাধারণ GSM data: circuit, 9.6 kbps, সময় হিসেবে টাকা।"),
+  B_("b11", "T1", "23, 24, 26", "2–4m", "Write short notes on EDGE and PCSS.", "<b>EDGE:</b> Enhanced Data rates for GSM Evolution, 2.75G. Uses 8-PSK (3 bits per symbol) instead of GMSK (1 bit), so about 3 times the GPRS speed, up to about 384 kbps. Same 200 kHz carrier and GSM network. <b>PCSS:</b> Personal Communication Services System: wireless voice, SMS and data for a person anywhere, with small cells, low-power light handsets, in the 1.9 GHz band.", "<b>EDGE</b>: 2.75G, 8-PSK, GPRS-এর প্রায় ৩ গুণ গতি, একই GSM নেটওয়ার্ক। <b>PCSS</b>: ব্যক্তিকে ঘিরে সেবা: ছোট cell, হালকা ফোন, কথা + SMS + ডেটা, 1.9 GHz।"),
+  B_("b12", "T1", "23, 26", "4m", "Compare 3G, 4G and 5G. How is 3G better than 2.5G?", "<b>3G:</b> CDMA (UMTS), up to about 2 Mbps, video call, delay about 100 ms. <b>4G:</b> OFDMA, all-IP, 100 Mbps to 1 Gbps, HD video, about 50 ms. <b>5G:</b> OFDM with massive MIMO and mm-wave, up to 20 Gbps, about 1 ms, IoT. <b>3G over 2.5G:</b> much higher speed, wider 5 MHz channel, video calls, better security.", "3G: CDMA, 2 Mbps। 4G: OFDMA, 100 Mbps–1 Gbps। 5G: 20 Gbps পর্যন্ত, 1 ms দেরি। 2.5G-র তুলনায় 3G: বেশি গতি, video call, চওড়া channel।"),
+  B_("b13", "T1", "23, 24, 26", "3–4m", "Differentiate LTE and VoLTE.", "<b>LTE</b> is the 4G data network. Voice calls may fall back to 2G/3G, so data slows or stops. <b>VoLTE</b> sends voice as IP packets on LTE using IMS. It gives HD voice, call setup in about 2 seconds, and data runs during the call. Both phone and operator must support it.", "<b>LTE</b>: 4G ডেটা, কল করলে 2G/3G-তে নামে। <b>VoLTE</b>: 4G-তেই কল, HD আওয়াজ, তাড়াতাড়ি লাগে, কলের সময়ও ইন্টারনেট চলে।"),
+  B_("b14", "T1", "23, 24", "4+4m", "Features, advantages over 4G, and applications of 5G.", "<b>Features:</b> up to 20 Gbps peak, about 1 ms delay, 1 million devices per km², massive MIMO, beamforming, mm-wave, network slicing. <b>Over 4G:</b> about 10 times or more the speed, much lower delay, more devices, less energy per bit. <b>Applications:</b> driverless cars, remote surgery, smart cities, IoT, AR/VR, smart factories.", "20 Gbps পর্যন্ত, 1 ms দেরি, প্রতি km²-এ ১০ লাখ device, massive MIMO, beamforming। ব্যবহার: driverless car, remote surgery, smart city, IoT, AR/VR।"),
+  B_("b15", "T2", "Jan 26", "2–4m", "Write about AMPS and N-AMPS.", "<b>AMPS:</b> Advanced Mobile Phone System, 1G, analog FM, FDMA, 30 kHz channels, 824–849 MHz uplink and 869–894 MHz downlink, 45 MHz apart. <b>N-AMPS:</b> Narrowband AMPS by Motorola. Splits each 30 kHz channel into three 10 kHz channels, so 3 users in place of 1.", "<b>AMPS</b>: 1G analog, FDMA, 30 kHz channel। <b>N-AMPS</b>: 30 kHz-কে তিন ভাগ করে 10 kHz, তাই capacity ৩ গুণ।"),
+  B_("b16", "T1", "23, 24, 26", "4m", "Explain the design of PIFA and compare it with a microstrip antenna.", "PIFA = Planar Inverted-F Antenna. A flat plate sits above the ground plane, joined by a shorting pin, with a feed pin nearby. Because of the short, length is only about λ/4 (L + W ≈ λ/4). Moving the feed away from the short adjusts the impedance to 50 Ω. Compared with microstrip (about λ/2, narrow band), PIFA is smaller, wider band, and has lower SAR toward the head.", "উপরে ধাতুর পাত, নিচে ground plane, মাঝে shorting pin আর feed pin, দেখতে উল্টো F। Short থাকায় মাপ মাত্র λ/4 (microstrip-এ λ/2)। ছোট, band চওড়া, SAR কম।"),
+  B_("b17", "T2", "Jan 26", "3m", "Explain the microstrip patch antenna.", "A thin metal patch is printed on a dielectric substrate with a ground plane below. The patch is about λ/2 long (in the dielectric). Fringing fields at its two edges radiate. <b>Advantages:</b> thin, light, cheap, easy to print. <b>Disadvantages:</b> narrow bandwidth, low gain, low power handling.", "Circuit board-এ ছাপা ধাতুর পাত, নিচে ground plane। লম্বা প্রায় λ/2। সুবিধা: পাতলা, হালকা, সস্তা। অসুবিধা: band সরু, gain কম।"),
+  B_("b18", "T1", "24, 26", "2–4m", "What is SAR? How can it be reduced?", "SAR = Specific Absorption Rate, the RF power absorbed per kg of body tissue. SAR = σE²/ρ in W/kg. Limit in India: 1.6 W/kg over 1 g of tissue. Reduce it by using a headset or speaker, keeping the phone away from the head, avoiding long calls in weak signal, and texting.", "শরীর প্রতি কেজিতে কত radio power শোষে, সেটাই <b>SAR</b> (W/kg)। ভারতে সীমা <b>1.6 W/kg</b>। কমাতে: headset বা speaker, ফোন দূরে রাখা, দুর্বল signal-এ কম কথা।"),
+  B_("b19", "T1", "23, 24", "4m", "Explain the types of antennas used in a mobile tower.", "<b>Omnidirectional:</b> radiates in all directions, for rural or small cells. <b>Sector (panel):</b> covers 65° to 120°; three give 360°, for cities. <b>Microwave dish:</b> links the tower to the BSC or other towers. <b>MIMO/smart antenna:</b> steers beams to users in 4G and 5G. <b>GPS antenna:</b> gives timing.", "<b>Omni</b>: চারদিকে। <b>Panel/sector</b>: 120° করে তিনটে। <b>Microwave dish</b>: টাওয়ার থেকে টাওয়ার। <b>MIMO</b>: 4G/5G। <b>GPS</b>: সময় মেলানো।"),
+  B_("b20", "T2", "Dec 24", "2–3m", "What is call drop? How can it be avoided?", "Call drop is the cutting of an ongoing call without the user ending it. <b>Causes:</b> weak signal, no free channel for handoff, interference, congestion, tower fault. <b>Avoid by:</b> more base stations, guard channels for handoff, queuing of handoff requests, sectoring, repeaters indoors, and correct handoff threshold.", "নিজে না কাটলেও কল কেটে যাওয়াই <b>call drop</b>। কারণ: দুর্বল signal, handoff-এর channel নেই, ভিড়। উপায়: বেশি টাওয়ার, guard channel, sectoring, repeater।"),
+  B_("b22", "T2", "23, 24", "4m", "Working principle of an antenna, and antennas used in mobile phones.", "An antenna changes electrical signals into radio waves and back. Alternating current in the conductor makes changing electric and magnetic fields, which travel away as waves. Best radiation occurs when length is λ/2 or λ/4. <b>In phones:</b> monopole (old external), helical (old stub), PIFA, microstrip patch, and separate Wi-Fi, GPS and NFC antennas.", "Antenna current-কে radio wave বানায়, আবার উল্টোটাও করে। মাপ λ/2 বা λ/4 হলে ভালো কাজ করে। ফোনে: monopole, helical (পুরোনো), PIFA, microstrip, আর Wi-Fi/GPS/NFC antenna।"),
+  B_("num1", "NUM", "Jan 26", "4m", "10 clusters, 7 cells per cluster, 10 channels per cell. Find channels per cluster, total capacity, and capacity if each cell is split into 4.", "Per cluster = 7 × 10 = <b>70</b>. Total = 10 × 70 = <b>700</b>. After splitting = 700 × 4 = <b>2800</b> channels.", "প্রতি cluster = 7 × 10 = <b>70</b>। মোট = 10 × 70 = <b>700</b>। ৪ ভাগ করলে = 700 × 4 = <b>2800</b>।"),
+  B_("num2", "NUM", "Jan 26", "4m", "Find the transmit and receive frequencies of a mobile on AMPS channel 500.", "Transmit (reverse) = 0.03 × 500 + 825 = <b>840 MHz</b>. Receive (forward) = 840 + 45 = <b>885 MHz</b>.", "ফোন পাঠায় = 0.03 × 500 + 825 = <b>840 MHz</b>। ফোন পায় = 840 + 45 = <b>885 MHz</b>।"),
+  B_("num3", "NUM", "Predicted", "3m", "Find the uplink and downlink frequencies of GSM-900 channel 50.", "Uplink = 890 + 0.2 × 50 = <b>900 MHz</b>. Downlink = 900 + 45 = <b>945 MHz</b>.", "Uplink = 890 + 0.2 × 50 = <b>900 MHz</b>। Downlink = 900 + 45 = <b>945 MHz</b>।"),
+  B_("num4", "NUM", "Predicted", "3m", "Cluster size N = 7, cell radius R = 2 km. Find Q and reuse distance D.", "Q = √(3 × 7) = √21 = <b>4.58</b>. D = Q × R = 4.58 × 2 = <b>9.17 km</b>.", "Q = √21 = <b>4.58</b>। D = 4.58 × 2 = <b>9.17 km</b>।")
+];
+
+const ACTIVE_SIMS = {};
+function stopSim(id) { if (ACTIVE_SIMS[id]) { cancelAnimationFrame(ACTIVE_SIMS[id]); delete ACTIVE_SIMS[id]; } }
+function stopAllSims() { Object.keys(ACTIVE_SIMS).forEach(stopSim); }
+
+const SIMS = {};
+
+const STORE = "mob_hub_v1";
+const state = JSON.parse(localStorage.getItem(STORE) || "{}");
+state.pyq = state.pyq || {};
+state.pred = state.pred || {};
+state.big = state.big || {};
+state.lang = state.lang || "bn";
+const save = () => localStorage.setItem(STORE, JSON.stringify(state));
+
+let activeQuizSet = "pyq";
+let quizOrders = { pyq: PYQ_MCQS.map((_, i) => i), pred: PRED_MCQS.map((_, i) => i) };
+let learnFilter = "all", bigFilter = "all", mockMcqs = [], timerSec = 150 * 60, timerId = null;
+
+function syncLangBtn() { document.getElementById("langBtn").textContent = state.lang === "bn" ? "EN" : "বাংলা"; }
+document.getElementById("langBtn").onclick = () => { state.lang = state.lang === "bn" ? "en" : "bn"; save(); syncLangBtn(); renderLearn(); renderBig(); };
+syncLangBtn();
+
+const applyTheme = (dark) => {
+  document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+  document.getElementById("metaTheme").setAttribute("content", dark ? "#0f1113" : "#f7f7f5");
+  document.getElementById("themeIcon").innerHTML = dark
+    ? `<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>`
+    : `<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>`;
+};
+applyTheme(localStorage.getItem("mob_theme") === "dark");
+document.getElementById("themeBtn").onclick = () => {
+  const next = document.documentElement.getAttribute("data-theme") !== "dark";
+  localStorage.setItem("mob_theme", next ? "dark" : "light");
+  applyTheme(next);
+};
+
+function switchTab(tab) {
+  stopAllSims();
+  document.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+  document.getElementById("panel-" + tab).classList.add("active");
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
+document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+
+function gptUrl(text) {
+  return "https://chatgpt.com/?q=" + encodeURIComponent(`I am preparing for WBSCTVESD 5th Sem ETCE Diploma Mobile Communication. Explain in very simple words, step by step with a real-life example and exam points:\n\n${text}`);
+}
+function tierTag(t) {
+  if (t === "T1") return `<span class="tag tag-t1">Tier 1</span>`;
+  if (t === "T2") return `<span class="tag tag-t2">Tier 2</span>`;
+  if (t === "T3") return `<span class="tag tag-t3">Tier 3</span>`;
+  return `<span class="tag tag-ok">Numerical</span>`;
+}
+function updateStats() {
+  const pOk = PYQ_MCQS.filter(q => state.pyq[q.id] === q.ans).length;
+  const rOk = PRED_MCQS.filter(q => state.pred[q.id] === q.ans).length;
+  const bOk = BIG_QS.filter(q => state.big[q.id] === "ok").length;
+  document.getElementById("mPyq").textContent = `${pOk}/${PYQ_MCQS.length}`;
+  document.getElementById("mPred").textContent = `${rOk}/${PRED_MCQS.length}`;
+  document.getElementById("mBig").textContent = `${bOk}/${BIG_QS.length}`;
+  document.getElementById("globalPct").textContent = `${Math.round(((pOk + rOk + bOk) / (PYQ_MCQS.length + PRED_MCQS.length + BIG_QS.length)) * 100)}%`;
+  const items = activeQuizSet === "pyq" ? PYQ_MCQS : PRED_MCQS;
+  const store = activeQuizSet === "pyq" ? state.pyq : state.pred;
+  document.getElementById("quizScoreLine").textContent = `${items.filter(q => store[q.id] === q.ans).length} correct · ${Object.keys(store).length} answered`;
+  document.getElementById("quizTotalLine").textContent = `${items.length} total`;
+  document.getElementById("quizBar").style.width = `${(Object.keys(store).length / items.length) * 100}%`;
+}
+
+function renderLearn() {
+  const q = document.getElementById("learnSearch").value.trim().toLowerCase();
+  const list = NOTES.filter(n => (learnFilter === "all" || n.tier === learnFilter) && (!q || (n.title + n.en + n.bn + n.html).toLowerCase().includes(q)));
+  const el = document.getElementById("learnList");
+  if (!list.length) { el.innerHTML = `<div class="empty-state">No topics match "${q}".</div>`; return; }
+  el.innerHTML = list.map(n => `
+    <article class="item">
+      <div class="item-top"><h3>${n.title}</h3>${tierTag(n.tier)}</div>
+      <div style="font-size:12px; color:var(--muted); margin-bottom:4px;">Asked: ${n.years}</div>
+      <div class="analogy"><b>${state.lang === "bn" ? "সহজ ব্যাখ্যা:" : "Simple idea:"}</b> ${state.lang === "bn" ? n.bn : n.en}</div>
+      ${n.html}
+      <div class="btn-row"><a class="gpt-link" href="${gptUrl(n.title)}" target="_blank" rel="noopener noreferrer">${state.lang === "bn" ? "ChatGPT-তে আরও বোঝো" : "Ask ChatGPT"}</a></div>
+    </article>`).join("");
+}
+document.getElementById("learnSearch").oninput = renderLearn;
+document.querySelectorAll("#learnChips .chip").forEach(c => c.onclick = () => {
+  document.querySelectorAll("#learnChips .chip").forEach(x => x.classList.remove("active"));
+  c.classList.add("active"); learnFilter = c.dataset.ef; renderLearn();
+});
+
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+let retryIds = new Set();
+function renderQuiz(onlyWrong = false) {
+  const items = activeQuizSet === "pyq" ? PYQ_MCQS : PRED_MCQS;
+  const order = quizOrders[activeQuizSet];
+  const store = activeQuizSet === "pyq" ? state.pyq : state.pred;
+  const subset = order.map(i => items[i]).filter(it => !onlyWrong || retryIds.has(it.id));
+  const el = document.getElementById("quizList");
+  if (onlyWrong && !subset.length) { el.innerHTML = `<div class="empty-state">No wrong answers to retry.<br><button class="btn" style="margin-top:8px;" onclick="renderQuiz(false)">Show all</button></div>`; return; }
+  el.innerHTML = subset.map((it, idx) => {
+    const chosen = store[it.id], done = chosen !== undefined;
+    return `<div class="item">
+      <div class="item-top"><span class="tag">${idx + 1} · ${it.year}</span>${done ? (chosen === it.ans ? `<span class="tag tag-ok">Correct</span>` : `<span class="tag tag-t1">Wrong</span>`) : ""}</div>
+      <div class="quiz-q">${it.q}</div>
+      <div class="opts">${it.opts.map((o, oi) => `<button class="opt ${done ? (oi === it.ans ? "correct" : (oi === chosen ? "wrong" : "")) : ""}" type="button" data-qid="${it.id}" data-oi="${oi}" ${done ? "disabled" : ""}>(${String.fromCharCode(97 + oi)}) ${o}</button>`).join("")}</div>
+      <div class="reason ${done ? "show" : ""}">
+        ${done && document.getElementById("hideReasonToggle")?.checked ? `<button class="btn" type="button" style="min-height:34px; font-size:13px;" onclick="this.nextElementSibling.classList.toggle('hidden'); this.remove();">Reveal 1-line reason</button><div class="hidden"><b>1-line reason:</b> ${it.reason}</div>` : `<div><b>1-line reason:</b> ${it.reason}</div>`}
+        <a class="gpt-link" href="${gptUrl(`MCQ: ${it.q} Correct: ${it.opts[it.ans]}. Explain why other options are wrong too.`)}" target="_blank" rel="noopener noreferrer">Ask ChatGPT</a>
+      </div>
+    </div>`;
+  }).join("");
+  el.querySelectorAll(".opt").forEach(btn => btn.onclick = () => { store[Number(btn.dataset.qid)] = Number(btn.dataset.oi); save(); updateStats(); renderQuiz(onlyWrong); });
+  updateStats();
+}
+document.querySelectorAll("[data-qset]").forEach(btn => btn.onclick = () => {
+  document.querySelectorAll("[data-qset]").forEach(b => { b.classList.remove("active"); b.setAttribute("aria-selected", "false"); });
+  btn.classList.add("active"); btn.setAttribute("aria-selected", "true"); activeQuizSet = btn.dataset.qset; renderQuiz(false);
+});
+document.getElementById("quizShuffleBtn").onclick = () => { shuffle(quizOrders[activeQuizSet]); renderQuiz(false); };
+document.getElementById("quizWrongBtn").onclick = () => {
+  const items = activeQuizSet === "pyq" ? PYQ_MCQS : PRED_MCQS, store = activeQuizSet === "pyq" ? state.pyq : state.pred;
+  retryIds = new Set(items.filter(q => store[q.id] !== undefined && store[q.id] !== q.ans).map(q => q.id));
+  retryIds.forEach(id => delete store[id]);
+  save();
+  renderQuiz(true);
+};
+document.getElementById("quizResetBtn").onclick = () => {
+  if (activeQuizSet === "pyq") { state.pyq = {}; quizOrders.pyq = PYQ_MCQS.map((_, i) => i); }
+  else { state.pred = {}; quizOrders.pred = PRED_MCQS.map((_, i) => i); }
+  save(); renderQuiz(false);
+};
+document.getElementById("hideReasonToggle").onchange = () => renderQuiz(false);
+
+function renderBig() {
+  const q = document.getElementById("bigSearch").value.trim().toLowerCase();
+  const list = BIG_QS.filter(b => {
+    const okF = bigFilter === "all" || (bigFilter === "REVISE" ? state.big[b.id] === "revise" : b.tier === bigFilter);
+    return okF && (!q || (b.q + b.en + b.bn).toLowerCase().includes(q));
+  });
+  const el = document.getElementById("bigList");
+  if (!list.length) { el.innerHTML = `<div class="empty-state">No matching questions.</div>`; return; }
+  el.innerHTML = list.map(b => {
+    const st = state.big[b.id];
+    const stCls = st === "ok" ? "item-state-ok" : (st === "revise" ? "item-state-revise" : "");
+    return `<div class="item ${stCls}">
+      <button class="acc-trigger" type="button" aria-expanded="false" data-acc="${b.id}">
+        <div>
+          <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:5px;">${tierTag(b.tier)} <span class="tag">${b.years} · ${b.marks}</span>${st === "ok" ? `<span class="tag tag-ok">Done</span>` : (st === "revise" ? `<span class="tag tag-t2">Revise</span>` : "")}</div>
+          <div style="font-size:16px; font-weight:700; line-height:1.38;">${b.q}</div>
+        </div>
+        <span class="acc-chev">Show</span>
+      </button>
+      <div class="acc-body" id="acc-${b.id}">
+        ${BIG_DIAGRAMS[b.id] ? `<div class="svg-box">${BIG_DIAGRAMS[b.id].svg}<div style="font-size:12px; color:#5c5953; font-weight:600; margin-top:4px; text-align:left;">${BIG_DIAGRAMS[b.id].cap}</div></div>` : ""}
+        ${SIMS[b.id] ? `<button class="sim-toggle-btn" type="button" data-sim-toggle="${b.id}">▶ Run Live Simulation</button><div class="sim-box" id="sim-${b.id}"></div>` : ""}
+        <p style="margin-top:0;">${state.lang === "bn" ? b.bn : b.en}</p>
+        <div class="btn-row">
+          <button class="btn btn-ok" type="button" data-mark="${b.id}" data-val="ok">Got it</button>
+          <button class="btn btn-warn" type="button" data-mark="${b.id}" data-val="revise">Revise later</button>
+          <a class="gpt-link" style="margin-top:0;" href="${gptUrl(b.q)}" target="_blank" rel="noopener noreferrer">Ask ChatGPT</a>
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+  el.querySelectorAll("[data-acc]").forEach(btn => btn.onclick = () => {
+    const body = document.getElementById("acc-" + btn.dataset.acc);
+    const open = body.classList.toggle("open");
+    btn.setAttribute("aria-expanded", String(open));
+    btn.querySelector(".acc-chev").textContent = open ? "Hide" : "Show";
+    if (!open) stopSim(btn.dataset.acc);
+  });
+  el.querySelectorAll("[data-sim-toggle]").forEach(btn => btn.onclick = () => {
+    const id = btn.dataset.simToggle, box = document.getElementById("sim-" + id);
+    const opening = !box.classList.contains("open");
+    box.classList.toggle("open", opening);
+    btn.textContent = opening ? "■ Close Simulation" : "▶ Run Live Simulation";
+    if (opening && SIMS[id]) SIMS[id](box); else stopSim(id);
+  });
+  el.querySelectorAll("[data-mark]").forEach(btn => btn.onclick = () => { state.big[btn.dataset.mark] = btn.dataset.val; save(); updateStats(); renderBig(); });
+}
+document.getElementById("bigSearch").oninput = renderBig;
+document.querySelectorAll("#bigChips .chip").forEach(c => c.onclick = () => {
+  document.querySelectorAll("#bigChips .chip").forEach(x => x.classList.remove("active"));
+  c.classList.add("active"); bigFilter = c.dataset.bf; renderBig();
+});
+
+// Mock exam
+const fmt = (s) => `${String(Math.floor(s / 3600)).padStart(2, "0")}:${String(Math.floor((s % 3600) / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+function stopTimer() { clearInterval(timerId); timerId = null; document.getElementById("timerToggleBtn").textContent = "Start"; }
+document.getElementById("timerToggleBtn").onclick = () => {
+  if (timerId) { stopTimer(); return; }
+  document.getElementById("timerToggleBtn").textContent = "Pause";
+  timerId = setInterval(() => { if (timerSec > 0) timerSec--; document.getElementById("mockTimer").textContent = fmt(timerSec); if (timerSec === 0) { stopTimer(); document.getElementById("mockCheckBtn").click(); } }, 1000);
+};
+document.getElementById("timerDrillBtn").onclick = () => { stopTimer(); timerSec = 30 * 60; document.getElementById("mockTimer").textContent = fmt(timerSec); document.getElementById("timerToggleBtn").click(); };
+function buildMock() {
+  stopTimer(); timerSec = 150 * 60; document.getElementById("mockTimer").textContent = fmt(timerSec);
+  document.getElementById("mockScoreCard").classList.add("hidden");
+  mockMcqs = shuffle([...PYQ_MCQS, ...PRED_MCQS]).slice(0, 15);
+  const bigs = shuffle([...BIG_QS]).slice(0, 9);
+  document.getElementById("mockArea").innerHTML = `
+    <div class="item"><h3>Group A: Answer any 10 MCQs (20 marks)</h3>
+      ${mockMcqs.map((m, i) => `<div style="border-top:1px solid var(--line); padding:10px 0;"><div style="font-weight:700; margin-bottom:7px;">${i + 1}. ${m.q}</div><div class="opts">${m.opts.map((o, oi) => `<label class="mock-opt"><input type="radio" name="mq${i}" value="${oi}"><span>(${String.fromCharCode(97 + oi)}) ${o}</span></label>`).join("")}</div><div class="reason" id="mr${i}"><b>Answer (${String.fromCharCode(97 + m.ans)}):</b> ${m.opts[m.ans]}. <i>${m.reason}</i></div></div>`).join("")}
+    </div>
+    <div class="item"><h3>Group B: Answer any 5 questions (40 marks)</h3><ol>${bigs.map((b, i) => `<li style="margin-bottom:12px;"><b>${b.q}</b> <span class="tag">${b.years}</span> <button class="btn" style="min-height:32px; padding:0 10px; font-size:12px;" type="button" onclick="document.getElementById('mb${i}').classList.toggle('show')">Peek</button><div class="reason" id="mb${i}">${state.lang === "bn" ? b.bn : b.en}</div></li>`).join("")}</ol></div>`;
+}
+document.getElementById("mockNewBtn").onclick = buildMock;
+document.getElementById("mockCheckBtn").onclick = () => {
+  let right = 0, tried = 0;
+  mockMcqs.forEach((m, i) => {
+    const sel = document.querySelector(`input[name="mq${i}"]:checked`);
+    document.getElementById(`mr${i}`).classList.add("show");
+    if (sel) { tried++; if (Number(sel.value) === m.ans) right++; }
+  });
+  const card = document.getElementById("mockScoreCard");
+  card.classList.remove("hidden");
+  card.innerHTML = `<h3 style="margin:0 0 4px 0;">Group A Score: ${right}/${tried} attempted correct</h3><p style="margin:0; font-size:14px; color:var(--muted);">Estimated ${right * 2}/20 with reasons. External pass target is 24/60.</p>`;
+  card.scrollIntoView({ behavior: "smooth", block: "center" });
+};
+
+// Share progress
+document.getElementById("shareBtn").onclick = async () => {
+  const txt = `Mobile Communication 5th Sem Prep: ${PYQ_MCQS.filter(q => state.pyq[q.id] === q.ans).length}/${PYQ_MCQS.length} PYQ · ${PRED_MCQS.filter(q => state.pred[q.id] === q.ans).length}/${PRED_MCQS.length} Predicted · ${BIG_QS.filter(q => state.big[q.id] === "ok").length}/${BIG_QS.length} Long Qs\n${location.href}`;
+  try { await navigator.clipboard.writeText(txt); const b = document.getElementById("shareBtn"); b.textContent = "Copied!"; setTimeout(() => b.textContent = "Copy progress", 1600); } catch { prompt("Copy:", txt); }
+};
+
+// Random Numerical Practice
+let currentPrac = null;
+function makePrac() {
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const type = Math.floor(Math.random() * 4);
+  if (type === 0) {
+    const m = pick([5, 8, 10, 12, 15, 20]), n = pick([3, 4, 7, 12]), k = pick([5, 8, 10, 20]);
+    return { type: "Cluster Capacity", ans: m * n * k, unit: "channels", q: `${m} clusters, ${n} cells per cluster, ${k} channels per cell. Find the total number of channels.`, steps: `Per cluster = ${n} × ${k} = ${n * k} · Total = ${m} × ${n * k} = ${m * n * k}` };
+  }
+  if (type === 1) {
+    // Ask for the offset-sensitive part: a 2% check on 840 MHz would accept almost anything.
+    const n = pick([100, 200, 250, 300, 400, 600]), up = +(825 + 0.03 * n).toFixed(1);
+    return { type: "AMPS Channel", ans: n, unit: "(channel number)", q: `An AMPS mobile transmits at ${up} MHz. Find the channel number N.`, steps: `N = (${up} − 825) ÷ 0.03 = ${n} · Receive frequency = ${up} + 45 = ${+(up + 45).toFixed(1)} MHz` };
+  }
+  if (type === 2) {
+    const n = pick([3, 4, 7, 12]), r = pick([1, 1.5, 2, 3, 5]), d = +(Math.sqrt(3 * n) * r).toFixed(2);
+    return { type: "Reuse Distance", ans: d, unit: "km", q: `Cluster size N = ${n}, cell radius R = ${r} km. Find the reuse distance D (in km).`, steps: `Q = √(3 × ${n}) = ${Math.sqrt(3 * n).toFixed(2)} · D = Q × R = ${d} km` };
+  }
+  const f = pick([600, 750, 900, 1500, 1800, 2400]), h = +(15000 / f).toFixed(2);
+  return { type: "Half-wave Antenna", ans: h, unit: "cm", q: `Find the half-wave antenna length at f = ${f} MHz (in cm).`, steps: `λ = 30000 ÷ ${f} = ${(30000 / f).toFixed(2)} cm · λ/2 = ${h} cm` };
+}
+
+function newPrac() {
+  document.getElementById("pracResult").classList.remove("show");
+  document.getElementById("pracInput").value = "";
+  currentPrac = makePrac();
+  document.getElementById("pracType").textContent = currentPrac.type;
+  document.getElementById("pracQ").textContent = currentPrac.q;
+}
+document.getElementById("pracNewBtn").onclick = newPrac;
+document.getElementById("pracCheckBtn").onclick = () => {
+  const val = parseFloat(document.getElementById("pracInput").value);
+  const res = document.getElementById("pracResult");
+  res.classList.add("show");
+  if (Number.isNaN(val)) { res.textContent = "Enter a number first."; return; }
+  const ok = Math.abs(val - currentPrac.ans) <= Math.max(0.0011, Math.abs(currentPrac.ans) * 0.02);
+  res.style.background = ok ? "var(--ok-soft)" : "var(--bad-soft)";
+  res.innerHTML = `<b>${ok ? "Correct!" : "Check steps:"}</b> ${currentPrac.ans} ${currentPrac.unit}<br>${currentPrac.steps}`;
+};
+newPrac();
+
+// Add Ask ChatGPT buttons to static solved math cards
+document.querySelectorAll(".solved-card").forEach(card => {
+  const title = card.querySelector("h3")?.textContent || "";
+  const prob = card.querySelector("p")?.textContent || "";
+  const a = document.createElement("a");
+  a.className = "gpt-link"; a.target = "_blank"; a.rel = "noopener noreferrer";
+  a.href = gptUrl(`Solve and explain step by step in simple words: ${title} - ${prob}`);
+  a.textContent = state.lang === "bn" ? "ChatGPT-তে সমাধান বোঝো" : "Ask ChatGPT";
+  card.appendChild(a);
+});
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).catch(() => {}));
+}
+
+renderLearn(); renderQuiz(false); renderBig(); buildMock(); updateStats();
+
+const LESSON_TITLES = {
+ "ie": [
+  "SCR: V-I characteristics, latching & holding current, two-transistor model",
+  "SCR triggering (UJT) and commutation",
+  "Protection: snubber, MOV, reverse recovery, heat sink",
+  "Controlled rectifiers and freewheeling diode",
+  "DC chopper: step-down, step-up and numericals",
+  "Inverter (VSI, CSI, full bridge) and cycloconverter",
+  "SMPS and UPS",
+  "DC motor speed control, TRIAC, IGBT vs MOSFET"
+ ],
+ "mob": [
+  "Cellular system block diagram and basic terms",
+  "Hexagonal cell, frequency reuse and capacity numerical",
+  "Interference (CCI, ACI), cell splitting and sectoring",
+  "Handoff: types and strategies",
+  "Call timing diagram, WLAN and wireless broadband",
+  "GSM architecture, GPRS and EDGE",
+  "1G to 5G, LTE vs VoLTE, AMPS numerical",
+  "Antennas: PIFA, microstrip, SAR and tower antennas"
+ ],
+ "acs": [
+  "Satellite block diagram, transponder and GEO",
+  "Kepler's laws, station keeping and attitude control",
+  "RADAR: Doppler effect, range equation, duplexer",
+  "Antenna terms and efficiency numerical",
+  "Yagi-Uda, dipole and parabolic antennas",
+  "Optical fibre system, losses and NA numerical",
+  "GSM architecture, handoff, TDMA vs FDMA",
+  "Short notes: WDM, SONET, OFDM, APD, Bluetooth, Wi-Fi"
+ ],
+ "emb": [
+  "Embedded system basics: 8051 vs PIC18 vs Arduino",
+  "Arduino Uno and ATmega328P: pins, ports, memory",
+  "Arduino commands and LED blink program",
+  "Seven-segment display: circuit and program",
+  "16x2 LCD: circuit and program",
+  "DC motor (L293D) and push button",
+  "PIC18: features, WREG, STATUS and assembly",
+  "Sensors and stepper: LM35, LDR, stepper motor"
+ ]
+};
+const PASS_CODE = "mob";
+const PASS = [
+{ title: "Cellular system block diagram and basic terms", years: "23, 24", use: ["b1"],
+bn: `<p>ধরো একটা শহরে কুরিয়ার সার্ভিস আছে। প্রতিটা পাড়ায় একটা ছোট অফিস, আর সব ছোট অফিস যুক্ত একটা হেড অফিসের সাথে। মোবাইল নেটওয়ার্কও ঠিক এমন।</p><p>শহরকে ছোট ছোট এলাকায় ভাগ করা হয়, প্রতিটা এলাকার নাম <b>cell</b>। প্রতিটা cell-এ একটা টাওয়ার থাকে, সেটা <b>Base Station (BS)</b>। তোমার ফোনের নাম <b>Mobile Station (MS)</b>। সব টাওয়ার যুক্ত থাকে হেড অফিসের সাথে, তার নাম <b>MSC</b> বা <b>MTSO</b>। কে কাকে কল করছে, কোন channel পাবে, কত বিল হবে, সব MSC ঠিক করে। ল্যান্ডলাইনে কল করলে MSC সেটা <b>PSTN</b>-এ পাঠায়।</p><p>টাওয়ার থেকে ফোনে যে সিগন্যাল আসে সেটা <b>forward channel</b>, ফোন থেকে টাওয়ারে গেলে <b>reverse channel</b>। কল লাগানোর মেসেজ যায় <b>control channel</b>-এ, আর কথা যায় <b>voice channel</b>-এ। তাই মোট ৪টা নাম: FCC, RCC, FVC, RVC।</p>`,
+en: "A city is divided into cells. Each cell has a tower, called the base station. Your phone is the mobile station. All towers connect to one main office, the MSC or MTSO, which connects calls and does billing. The PSTN is the landline network. Tower to phone is the forward channel. Phone to tower is the reverse channel.",
+write: ["#Cellular system", "A cellular system divides a large service area into small areas called cells. Each cell has its own low-power base station.", "#Main parts", "<b>MS (Mobile Station):</b> the user's phone with transceiver, antenna and control circuit.", "<b>BS (Base Station):</b> fixed station of a cell with transmitters, receivers and antenna tower. It joins the mobile to the MSC.", "<b>MSC (Mobile Switching Centre):</b> connects calls, controls all base stations, and does handoff and billing.", "<b>MTSO (Mobile Telephone Switching Office):</b> another name for the MSC.", "<b>PSTN (Public Switched Telephone Network):</b> the landline network.", "#Channels", TBL([["Channel", "Direction", "Use"], ["FCC, forward control", "BS to MS", "Paging, call setup"], ["RCC, reverse control", "MS to BS", "Call request, reply"], ["FVC, forward voice", "BS to MS", "Voice"], ["RVC, reverse voice", "MS to BS", "Voice"]]), "#Working", "The mobile sends a request on the RCC. The BS passes it to the MSC. The MSC gives a free voice channel and connects the call to another mobile or to the PSTN."],
+trick: ["<b>ফোন → টাওয়ার → হেড অফিস → ল্যান্ডলাইন</b> = MS → BS → MSC → PSTN। Forward মানে টাওয়ার থেকে ফোনে।", "Phone, Tower, Office, Landline = MS, BS, MSC, PSTN. Forward always starts at the tower."],
+check: [["What is the full form of MTSO?", "Mobile Telephone Switching Office (same as MSC)."], ["Which direction is the forward channel?", "Base station to mobile station."], ["What are 3 jobs of the MSC?", "Switching calls, controlling base stations and handoff, billing."], ["What is PSTN?", "Public Switched Telephone Network, the landline network."]] },
+
+{ title: "Hexagonal cell, frequency reuse and capacity numerical", years: "23, 24, 26", use: ["b3"],
+bn: `<p>ধরো তোমার কাছে মাত্র ৭ রঙের রং আছে, কিন্তু রং করতে হবে ৭০টা ঘর। শর্ত একটাই: পাশাপাশি দুটো ঘরে একই রং চলবে না। তুমি কী করবে? দূরের ঘরে একই রং আবার ব্যবহার করবে। এটাই <b>frequency reuse</b>।</p><p>সরকার মোবাইল কোম্পানিকে অল্প কিছু ফ্রিকোয়েন্সি দেয়। সেগুলো কয়েকটা cell-এ ভাগ করে দেওয়া হয়। যে কয়টা cell মিলে সব ফ্রিকোয়েন্সি একবার ব্যবহার করে, তাদের দলকে বলে <b>cluster</b>, আর cell-এর সংখ্যা <b>N</b>। তারপর এই cluster পুরো শহরে বারবার বসানো হয়।</p><p><b>Hexagon কেন?</b> Antenna চারদিকে গোল করে সিগন্যাল ছড়ায়, কিন্তু গোল পাশাপাশি বসালে ফাঁক থাকে। Hexagon প্রায় গোল, আবার মৌচাকের মতো একদম ফাঁক ছাড়া বসে। তাই কম cell-এ বেশি জায়গা ঢাকা যায়।</p>`,
+en: "Imagine 7 colours for 70 rooms, and next-door rooms cannot have the same colour. You repeat colours in rooms far apart. Frequencies are repeated the same way. The group of cells that uses all frequencies once is a cluster. A hexagon is nearly round and fits without gaps.",
+write: ["#Why a hexagonal cell?", "Its shape is closest to a circle, the natural radiation pattern of an antenna.", "Hexagons cover an area with no gaps and no overlap.", "It has the largest area compared with a square or triangle of the same radius, so fewer cells are needed.", "#Frequency reuse", "Using the same set of frequencies again in cells that are far enough apart is called frequency reuse.", "A group of N cells that uses all the channels once is a cluster.", EQ("N = i² + ij + j² &nbsp; (N = 3, 4, 7, 12)"), "#How it increases capacity", "If one cluster has S channels and the cluster is repeated M times:", EQ("Total capacity C = M × S"), "Without reuse only S users can talk at a time. With reuse M × S users can talk, using the same spectrum.", "Small N gives more capacity but more interference.", "#Numerical (Jan 2026)", "Given: 10 clusters, 7 cells per cluster, 10 channels per cell.", "Channels per cluster = 7 × 10 = <b>70</b>", "Total channels = 10 × 70 = <b>700</b>", "If each cell is split into 4: 700 × 4 = <b>2800 channels</b>"],
+trick: ["মৌচাক মনে রাখো: গোলের কাছাকাছি, ফাঁক নেই, কম cell। অঙ্ক: <b>cell × channel × cluster</b>, split হলে আরও ×4।", "Think of a honeycomb: nearly round, no gaps, fewer cells. Sum: cells × channels × clusters, then × 4 after splitting."],
+check: [["Give 3 reasons for the hexagon.", "Nearly circular, no gap or overlap, largest area so fewer cells."], ["What is a cluster?", "A group of N cells that uses all available channels once."], ["8 clusters, 7 cells, 10 channels each. Total?", "8 × 7 × 10 = 560 channels."], ["i = 2, j = 1. Find N.", "4 + 2 + 1 = 7."]] },
+
+{ title: "Interference (CCI, ACI), cell splitting and sectoring", years: "23, 24, 26", use: ["b5"],
+bn: `<p>দুটো আলাদা সমস্যা। প্রথমটা <b>interference</b>, মানে অন্যের সিগন্যাল তোমার কলে ঢুকে পড়া।</p><p>একই নামের দুজন থাকলে ডাকলে গোলমাল হয়। দূরের একটা cell-ও তোমার cell-এর একই ফ্রিকোয়েন্সি ব্যবহার করে, সেখান থেকে গোলমাল এলে <b>Co-channel interference (CCI)</b>। আবার পাশের ঘরের জোরে টিভি যেমন শোনা যায়, তেমনি পাশের ফ্রিকোয়েন্সি ঢুকে পড়লে <b>Adjacent channel interference (ACI)</b>।</p><p>দ্বিতীয় সমস্যা <b>ভিড়</b>। একটা দোকানে ভিড় বাড়লে দুটো উপায়: আশেপাশে আরও ছোট দোকান খোলো, অথবা একই দোকানে তিনটে কাউন্টার করো। আরও ছোট দোকান মানে <b>cell splitting</b>: বড় cell ভেঙে ছোট cell, নতুন টাওয়ার। তিনটে কাউন্টার মানে <b>sectoring</b>: একই টাওয়ারে directional antenna দিয়ে cell-কে 120° করে তিন ভাগ।</p>`,
+en: "Co-channel interference comes from a far cell using the same frequency. Adjacent channel interference leaks in from the next frequency. When a cell is crowded, you can split it into smaller cells with new towers, or divide it into sectors with directional antennas on the same tower.",
+draw: () => D(74, [["b", 4, 8, 92, 30, "Cell A: f1", "r"], ["b", 124, 8, 92, 30, "Cell A: f1 again", "r"], ["a", 124, 23, 97, 23, "r"], ["t", 110, 56, "CCI: same frequency", "middle", "r"], ["b", 232, 8, 48, 30, "f1", "t"], ["b", 284, 8, 48, 30, "f2", "o"], ["t", 282, 56, "ACI: next frequency", "middle", "o"]], "CCI is from the same frequency in another cell. ACI is from the next frequency."),
+write: ["#Co-channel interference (CCI)", "Interference between cells that use the same frequency set.", "It cannot be reduced by raising the transmitter power.", "It is reduced by increasing the distance D between co-channel cells, using a larger N, or sectoring.", EQ("Reuse ratio Q = D / R = √(3N)"), "#Adjacent channel interference (ACI)", "Interference from signals that are next to the desired frequency. The cause is imperfect receiver filters.", "It is reduced by good filters, guard bands, and giving widely separated channels to one cell.", "#Cell splitting", "A crowded cell is divided into smaller cells, each with its own low-power base station.", "If the radius becomes R/2, the area becomes 1/4, so about 4 times more cells and capacity.", "#Sectoring", "One cell is divided into three 120° or six 60° sectors using directional antennas.", "With 120° sectors, interfering cells reduce from 6 to 2.", TBL([["Cell splitting", "Sectoring"], ["Cell becomes smaller", "Cell size stays the same"], ["New base stations needed", "Same base station"], ["Costly", "Cheaper"], ["Omnidirectional antennas can be used", "Directional antennas needed"], ["More handoffs between cells", "More handoffs between sectors"]])],
+trick: ["<b>Co = Copy</b> (একই ফ্রিকোয়েন্সি), <b>Adjacent = পাশের</b>। <b>Splitting = নতুন দোকান, Sectoring = নতুন কাউন্টার।</b>", "Co = copy (same frequency), Adjacent = next door. Splitting = new shops, Sectoring = new counters."],
+check: [["Can more power reduce CCI?", "No. Every co-channel cell would raise power too, so the ratio stays the same."], ["What causes ACI?", "Imperfect receiver filters letting nearby frequencies in."], ["Which one needs new towers?", "Cell splitting."], ["Find Q for N = 7.", "√21 = 4.58."]] },
+
+{ title: "Handoff: types and strategies", years: "23, 24, 26", use: ["b6"],
+bn: `<p>তুমি বাসে বসে কথা বলছ। বাস এক টাওয়ারের এলাকা থেকে আরেক টাওয়ারের এলাকায় গেল, কিন্তু কল কাটল না। কারণ কলটা চুপচাপ পুরোনো টাওয়ার থেকে নতুন টাওয়ারে চলে গেছে। এর নাম <b>handoff</b> বা handover।</p><p>পুরোনো টাওয়ারের সিগন্যাল কমতে থাকে, নতুনটার বাড়তে থাকে। খুব দুর্বল হওয়ার আগেই MSC নতুন cell-এ খালি channel খুঁজে কল সরিয়ে দেয়।</p><p>দুই রকম মনে রাখো। একটা দড়ি ছেড়ে তারপর আরেকটা ধরলে মাঝে এক মুহূর্ত ফাঁক, এটা <b>hard handoff</b> (break before make), GSM-এ হয়। আগে নতুন দড়ি ধরে তারপর পুরোনোটা ছাড়লে ফাঁক নেই, এটা <b>soft handoff</b> (make before break), CDMA-তে হয়। আর ফোন নিজে আশেপাশের টাওয়ারের সিগন্যাল মেপে জানালে সেটা <b>MAHO</b>, এতে সিদ্ধান্ত তাড়াতাড়ি হয়।</p>`,
+en: "You are talking in a bus. The bus leaves one tower's area and enters another, but the call does not cut. The call was shifted to the new tower. This is handoff. Hard handoff leaves the old tower first. Soft handoff joins the new tower first. In MAHO the phone measures the signals and helps the network decide.",
+write: ["#Definition", "Handoff is the process of transferring an ongoing call from one base station to another, without breaking it, when the mobile moves to a new cell.", "#Why it is needed", "To maintain link quality when the signal becomes weak, to avoid call drop, and to balance traffic.", "#Steps", "The signal strength is measured continuously.", "When it falls below the handoff threshold, handoff is started.", "The MSC finds a free channel in the new cell and the mobile tunes to it.", "The old channel is released.", "#Handoff strategies", "<b>Network controlled (1G):</b> base stations measure and the MSC decides. Slow.", "<b>Mobile assisted, MAHO (2G GSM):</b> the mobile measures nearby base stations and reports. Faster, less load on the MSC.", "<b>Soft handoff (CDMA):</b> the mobile connects to two or more base stations together.", "<b>Guard channel:</b> some channels are kept only for handoff. <b>Queuing:</b> handoff requests wait for a free channel. Both reduce call drop.", "#Hard vs soft handoff", TBL([["Hard handoff", "Soft handoff"], ["Break before make", "Make before break"], ["One base station at a time", "Two or more at a time"], ["Short gap in the call", "No gap"], ["Channel frequency changes", "Same frequency"], ["Simple, fewer channels", "Complex, more channels"], ["GSM (FDMA/TDMA)", "CDMA, 3G"]])],
+trick: ["<b>দড়ি:</b> Hard = আগে ছাড়ো পরে ধরো (GSM)। Soft = আগে ধরো পরে ছাড়ো (CDMA)। MAHO = ফোন নিজে মাপে।", "Ropes: Hard = let go, then grab (GSM). Soft = grab, then let go (CDMA). MAHO = the phone measures."],
+check: [["Define handoff in one line.", "Transfer of an ongoing call from one base station to another without breaking it."], ["Which handoff is make before break?", "Soft handoff."], ["What is a guard channel?", "A channel reserved only for handoff calls."], ["Why is MAHO faster?", "The mobile itself measures neighbour signals and reports them."]] },
+
+{ title: "Call timing diagram, WLAN and wireless broadband", years: "24, 26", use: ["b7", "b21", "b8"],
+bn: `<p>তুমি বন্ধুকে কল করলে সাথে সাথে রিং হয় না, দু-এক সেকেন্ড লাগে। ওই সময়ে কী হয়, সেটাই <b>timing diagram</b>।</p><p>ভাবো তুমি অফিসে গিয়ে বললে "রাহুলকে ডেকে দিন"। তুমি <b>request</b> পাঠালে। টাওয়ার সেটা MSC-কে দিল। MSC সব টাওয়ারে মাইকে ডাকল "রাহুল কোথায়?", এটা <b>paging</b>। রাহুলের ফোন সাড়া দিল, এটা <b>reply</b>। তখন MSC দুজনকে একটা করে খালি <b>voice channel</b> দিল, রিং হলো, ফোন ধরলে কথা শুরু। ল্যান্ডলাইনে কল করলে paging লাগে না, MSC নম্বরটা PSTN-কে দেয়, PSTN রিং দেয়।</p><p><b>WLAN</b> হলো ঘর বা অফিসের Wi-Fi। Router-এর মতো যন্ত্রটা <b>Access Point</b>, আর তোমার ফোন বা laptop <b>station</b>। <b>Wireless broadband</b> মানে তার ছাড়া বড় এলাকায় দ্রুত ইন্টারনেট।</p>`,
+en: "When you call a friend, messages move first: your phone sends a request, the MSC pages your friend's phone, it replies, then both get voice channels and the phone rings. For a landline call there is no paging, because the PSTN rings the phone. WLAN is Wi-Fi in a building. Wireless broadband is fast internet without cable over a wide area.",
+write: ["#Mobile to mobile call (steps)", "1. The caller's mobile sends MIN, ESN and the dialled number on the RCC.", "2. The base station sends the request to the MSC, which checks the user.", "3. The MSC pages the called mobile through base stations on the FCC.", "4. The called mobile replies on the RCC.", "5. The MSC assigns a voice channel pair to each mobile.", "6. The called mobile rings and the user answers.", "7. Conversation takes place on the FVC and RVC.", "#Mobile to landline call", "Steps 1 and 2 are the same. The MSC assigns a voice channel and sends the number to the <b>PSTN</b>. The PSTN rings the landline. When it is answered, the call is connected.", "#WLAN architecture", "WLAN connects devices by radio inside a small area. Standard: IEEE 802.11 (Wi-Fi), 2.4 GHz and 5 GHz.", "<b>Station:</b> laptop, phone or printer. <b>Access Point (AP):</b> joins stations to the wired network.", "<b>BSS:</b> one AP and its stations. <b>ESS:</b> many BSSs joined by a distribution system.", "<b>Ad hoc mode:</b> stations connect directly without an AP.", "#Wireless broadband access (WBA)", "High-speed internet to users by radio instead of cable, over a wide area.", "Examples: WiMAX (IEEE 802.16), 4G LTE, 5G. Advantages: quick to install, mobility, useful in villages."],
+trick: ["<b>R-P-R-C-R-T:</b> Request, Page, Reply, Channel, Ring, Talk। ল্যান্ডলাইনে Page নেই, PSTN আছে।", "R-P-R-C-R-T: Request, Page, Reply, Channel, Ring, Talk. For a landline, replace Page with PSTN."],
+check: [["What does the mobile send first?", "MIN, ESN and the dialled number on the RCC."], ["What is paging?", "The MSC calls out for the mobile through base stations on the FCC."], ["BSS in WLAN means?", "Basic Service Set: one access point and its stations."], ["Give 2 examples of wireless broadband.", "WiMAX and 4G LTE (also 5G)."]] },
+
+{ title: "GSM architecture, GPRS and EDGE", years: "23, 24, 26", use: ["b9", "b10"],
+bn: `<p>GSM হলো আমাদের চেনা 2G নেটওয়ার্ক। একে একটা স্কুলের মতো ভাবো।</p><p>তুমি ছাত্র, মানে <b>MS</b> (ফোন + SIM)। ক্লাসের শিক্ষক <b>BTS</b>, সরাসরি তোমার সাথে কথা বলে, এটা টাওয়ার। কয়েকজন শিক্ষকের দায়িত্বে একজন হেড টিচার, সে <b>BSC</b>। এই দুটো মিলে <b>BSS</b>। প্রিন্সিপালের অফিস <b>MSC</b>, সব কল জোড়া লাগায়।</p><p>অফিসে চারটে খাতা আছে। <b>HLR</b>: স্থায়ী খাতা, তোমার সব তথ্য। <b>VLR</b>: অতিথি খাতা, এখন যারা এই এলাকায়। <b>AUC</b>: পরিচয়পত্র যাচাই, নকল SIM আটকায়। <b>EIR</b>: চোরাই ফোনের তালিকা, IMEI দেখে। এগুলো মিলে <b>NSS</b>। আর দেখভাল করে <b>OSS</b>।</p><p>পরে GSM-এ ইন্টারনেট যোগ হলো, সেটা <b>GPRS</b> (2.5G)। সেটাকে আরও দ্রুত করে <b>EDGE</b> (2.75G)।</p>`,
+en: "GSM is the 2G network. The phone with SIM is the MS. The tower is the BTS and its manager is the BSC. The MSC connects calls. HLR keeps permanent data, VLR keeps visitor data, AUC checks identity and EIR blocks stolen phones. GPRS added packet internet to GSM, and EDGE made it about 3 times faster.",
+write: ["#GSM architecture", "GSM (Global System for Mobile communication) is a digital 2G system. Uplink 890 to 915 MHz, downlink 935 to 960 MHz, 200 kHz carriers, 8 time slots.", "<b>MS:</b> Mobile Equipment (has IMEI) + SIM (has IMSI and key).", "<b>BSS:</b> BTS and BSC. <b>NSS:</b> MSC, HLR, VLR, AUC, EIR. <b>OSS:</b> operation and maintenance.", "#Function of each block", "<b>BTS:</b> radio transmitter and receiver of a cell.", "<b>BSC:</b> controls many BTSs, allots channels, manages power and handoff.", "<b>MSC:</b> switches calls and connects to the PSTN.", "<b>HLR:</b> permanent database of subscribers.", "<b>VLR:</b> temporary data of subscribers now in the MSC area.", "<b>AUC:</b> checks the user with a secret key and stops fake SIMs.", "<b>EIR:</b> stores IMEI numbers and blocks stolen phones.", "#GSM services", "Teleservices (voice, SMS), bearer services (data), supplementary services (call waiting, forwarding, caller ID).", "#GPRS (2.5G)", "General Packet Radio Service. It adds packet data to GSM with two new nodes, SGSN and GGSN.", TBL([["GSM", "GPRS"], ["Circuit switched", "Packet switched"], ["9.6 kbps data", "Up to 171.2 kbps"], ["Charge by time", "Charge by data used"], ["Connect each time", "Always on"], ["Mainly voice", "Internet, MMS, email"]]), "#EDGE (2.75G)", "Enhanced Data rates for GSM Evolution. Uses 8-PSK (3 bits per symbol) in place of GMSK (1 bit).", "Speed up to about 384 kbps, about 3 times GPRS, on the same GSM network.", "#PCSS", "Personal Communication Services System gives voice, SMS and data to a person anywhere, with small cells and light, low-power handsets, near 1.9 GHz."],
+trick: ["<b>H = Home (স্থায়ী), V = Visitor (অতিথি), A = Asol গ্রাহক কিনা, E = Equipment (ফোন চোরাই কিনা)।</b>", "H = Home (permanent), V = Visitor (temporary), A = Authentic user, E = Equipment (stolen phone)."],
+check: [["Which two units make the BSS?", "BTS and BSC."], ["HLR vs VLR?", "HLR stores permanent data, VLR stores temporary data of visitors."], ["Which block stops stolen phones?", "EIR, using the IMEI."], ["Why is EDGE faster than GPRS?", "8-PSK carries 3 bits per symbol, GMSK only 1."]] },
+
+{ title: "1G to 5G, LTE vs VoLTE, AMPS numerical", years: "23, 24, 26",
+bn: `<p>রাস্তার কথা ভাবো। <b>1G</b> ছিল সরু মাটির রাস্তা: শুধু কথা, analog, আওয়াজ খারাপ। <b>2G</b> পাকা রাস্তা: digital কথা আর SMS। <b>3G</b> চওড়া রাস্তা: ইন্টারনেট, video call। <b>4G</b> হাইওয়ে: HD ভিডিও। <b>5G</b> এক্সপ্রেসওয়ে: অনেক দ্রুত, প্রায় কোনো দেরি নেই, একসাথে লাখ লাখ যন্ত্র চলতে পারে।</p><p><b>LTE আর VoLTE:</b> LTE হলো 4G ডেটার রাস্তা। শুধু LTE থাকলে কল করার সময় ফোন 2G/3G-তে নেমে যায়, তাই ইন্টারনেট ধীর বা বন্ধ হয়। VoLTE থাকলে কলও 4G রাস্তা দিয়েই packet হয়ে যায়। তাই আওয়াজ পরিষ্কার আর কথা বলতে বলতে ইন্টারনেট চলে।</p><p><b>AMPS</b> হলো 1G-র নাম। প্রতিটা channel-এর নম্বর থেকে ফ্রিকোয়েন্সি বের করা যায়: নম্বরকে 0.03 দিয়ে গুণ করে 825 যোগ করো। এটা সহজ নম্বর, ছাড়বে না।</p>`,
+en: "Think of roads. 1G was a narrow road for voice only. 2G added SMS, 3G internet, 4G HD video, and 5G is an expressway with almost no delay. LTE is the 4G data road. With VoLTE, voice calls also travel on it, so sound is clear and internet works during calls. AMPS is the 1G system, and channel frequency is 0.03 × N + 825.",
+draw: () => D(96, [["b", 2, 30, 60, 40, "1G|Voice", "n"], ["b", 71, 30, 60, 40, "2G|+ SMS", "t"], ["b", 140, 30, 60, 40, "3G|+ Internet", "g"], ["b", 209, 30, 60, 40, "4G|HD video", "o"], ["b", 278, 30, 60, 40, "5G|IoT, 1 ms", "r"], ["a", 62, 50, 71, 50], ["a", 131, 50, 140, 50], ["a", 200, 50, 209, 50], ["a", 269, 50, 278, 50], ["t", 32, 20, "1980s", "middle", "n"], ["t", 101, 20, "1990s", "middle", "n"], ["t", 170, 20, "2000s", "middle", "n"], ["t", 239, 20, "2010s", "middle", "n"], ["t", 308, 20, "2020s", "middle", "n"], ["t", 170, 88, "Speed increases, delay decreases", "middle"]], "Each generation adds one big new service."),
+write: ["#Comparison of generations", TBL([["", "Technology", "Speed", "Use"], ["1G", "Analog, FDMA (AMPS)", "2.4 kbps", "Voice"], ["2G", "Digital, TDMA (GSM)", "9.6 kbps", "Voice, SMS"], ["2.5G", "GPRS", "171 kbps", "Basic internet"], ["3G", "CDMA (UMTS)", "2 Mbps", "Video call, internet"], ["4G", "OFDMA (LTE), all-IP", "100 Mbps to 1 Gbps", "HD video, VoLTE"], ["5G", "OFDM, massive MIMO", "Up to 20 Gbps", "IoT, driverless cars"]]), "#3G better than 2.5G because", "Higher speed, wider channel (5 MHz), video calling, better security and global roaming.", "#LTE vs VoLTE", TBL([["LTE", "VoLTE"], ["4G data network", "Voice calls on the LTE network"], ["Call falls back to 2G/3G", "Call stays on 4G"], ["Internet slows or stops in a call", "Internet works during a call"], ["Normal voice", "HD voice"], ["Slower call setup", "Fast call setup"]]), "#5G features and advantages over 4G", "Peak speed up to 20 Gbps, delay about 1 ms, about 1 million devices per km².", "Uses massive MIMO, beamforming, mm-wave and network slicing.", "<b>Applications:</b> driverless cars, remote surgery, smart cities, IoT, AR/VR, smart factories.", "#AMPS and N-AMPS", "AMPS: 1G analog system, FM voice, FDMA, 30 kHz channel.", "N-AMPS: each 30 kHz channel is divided into three 10 kHz channels, so capacity becomes 3 times.", "#Numerical: AMPS channel 500 (Jan 2026)", EQ("Transmit (mobile) = 0.03 N + 825 MHz"), "Transmit = 0.03 × 500 + 825 = 15 + 825 = <b>840 MHz</b>", "Receive = 840 + 45 = <b>885 MHz</b>"],
+trick: ["<b>কথা → SMS → ইন্টারনেট → HD ভিডিও → যন্ত্র</b> (1G থেকে 5G)। AMPS: <b>×0.03, +825, তারপর +45</b>।", "Voice, SMS, Internet, HD video, Machines (1G to 5G). AMPS: × 0.03, + 825, then + 45."],
+check: [["AMPS channel 100: find transmit and receive.", "Transmit 828 MHz, receive 873 MHz."], ["Main difference of LTE and VoLTE?", "LTE is the 4G data network, VoLTE carries voice calls on it."], ["What is the delay in 5G?", "About 1 ms."], ["N-AMPS channel width?", "10 kHz (AMPS is 30 kHz)."]] },
+
+{ title: "Antennas: PIFA, microstrip, SAR and tower antennas", years: "23, 24, 26", use: ["b16", "b17", "b19"],
+bn: `<p>Antenna হলো অনুবাদক: তারের current-কে বাতাসের radio wave বানায়, আবার wave ধরে current বানায়। এর মাপ wave-এর দৈর্ঘ্যের (<b>λ</b>) অর্ধেক বা চার ভাগের এক ভাগ হলে সবচেয়ে ভালো কাজ করে।</p><p>আগে ফোনের মাথায় antenna বেরিয়ে থাকত। এখন সেটা ভেতরে লুকানো, নাম <b>PIFA</b>। উপরে একটা ধাতুর পাত, নিচে circuit board-এর ground, মাঝে দুটো ছোট পা: একটা short, একটা feed। পাশ থেকে দেখলে উল্টো F অক্ষর। <b>Microstrip</b> হলো board-এর উপর ছাপা চ্যাপ্টা পাত, পাতলা আর সস্তা, তবে মাপে PIFA-র চেয়ে বড়।</p><p>ফোন কানে ধরলে মাথা একটু radio power শোষে। প্রতি কেজিতে কতটা শোষে, সেটাই <b>SAR</b>। ভারতে সীমা 1.6 W/kg। টাওয়ারে থাকে লম্বা <b>panel antenna</b>, তিনটে মিলে চারদিক ঢাকে, আর গোল <b>dish</b> টাওয়ার থেকে টাওয়ারে খবর পাঠায়।</p>`,
+en: "An antenna turns current into radio waves and back. It works best at λ/2 or λ/4 length. Phones hide a flat PIFA inside; from the side it looks like an upside-down F. A microstrip antenna is a metal patch printed on a board. SAR is the radio power absorbed per kg of body. Towers use three panel antennas to cover all directions, and dishes to link towers.",
+write: ["#Working principle of an antenna", "An antenna converts electrical signals into electromagnetic waves and electromagnetic waves into electrical signals.", "Alternating current produces changing electric and magnetic fields, which travel away as radio waves. Best length is λ/2 or λ/4, where λ = c/f.", "#Antennas in mobile phones", "Monopole and helical (old, external), PIFA and microstrip (internal), and separate Wi-Fi, Bluetooth and GPS antennas.", "#PIFA (Planar Inverted-F Antenna)", "A flat radiating plate is placed above a ground plane. A shorting pin joins the plate to ground, and a feed pin is placed near it.", EQ("L + W ≈ λ / 4"), "The distance between feed and short is adjusted to match 50 Ω.", "#Microstrip antenna", "A thin metal patch on a dielectric substrate with a ground plane below. Length is about λ/2. Radiation comes from the edges.", TBL([["PIFA", "Microstrip"], ["Length about λ/4", "Length about λ/2"], ["Shorting pin used", "No shorting pin"], ["Wider bandwidth", "Narrow bandwidth"], ["Low SAR toward the head", "Easy to print, very thin"], ["Used in phones", "Used in GPS, satellites, radar"]]), "#SAR (Specific Absorption Rate)", "The rate at which body tissue absorbs RF power, per kg.", EQ("SAR = σE² / ρ &nbsp; (W/kg)"), "σ = conductivity of tissue, E = electric field, ρ = density. Limit in India is 1.6 W/kg over 1 g of tissue.", "To reduce: use a headset, keep the phone away from the head, avoid long calls in weak signal.", "#Antennas in a mobile tower", "<b>Omnidirectional:</b> all directions, for villages.", "<b>Sector (panel):</b> 120° each, three give 360°.", "<b>Microwave dish:</b> links tower to tower or BSC.", "<b>MIMO / smart antenna:</b> 4G and 5G, sends beams to users."],
+trick: ["<b>PIFA = উল্টো F, λ/4, ফোনে।</b> Microstrip = λ/2, ছাপা পাত। SAR = <b>1.6 W/kg</b>। টাওয়ার: Omni, Panel, Dish, MIMO।", "PIFA = upside-down F, λ/4, in phones. Microstrip = λ/2 printed patch. SAR limit = 1.6 W/kg. Tower: Omni, Panel, Dish, MIMO."],
+check: [["Full form of PIFA?", "Planar Inverted-F Antenna."], ["Unit and Indian limit of SAR?", "W/kg, limit 1.6 W/kg."], ["Why is PIFA smaller than microstrip?", "The shorting pin lets it work at λ/4 instead of λ/2."], ["How many 120° panels cover a full circle?", "Three."]] }
+];
+
+// ==================== PASS PLAN (same code on all 4 subject sites) ====================
+// Progress is stored under one shared key, so all 4 sites show the same 15-day plan.
+const PASS_STORE = "etce_pass_v1";
+const HUBS = {
+  ie:  { bn: "Industrial Electronics", short: "Industrial", repo: "industrial-electronics-study-hub", dir: "ie-study-hub-pages" },
+  mob: { bn: "Mobile Communication", short: "Mobile", repo: "mobile-communication-study-hub", dir: "mob-study-hub-pages" },
+  acs: { bn: "Advance Communication", short: "Advance", repo: "acs-study-hub", dir: "acs-study-hub-pages" },
+  emb: { bn: "Embedded Systems", short: "Embedded", repo: "embedded-systems-study-hub", dir: "emb-study-hub-pages" }
+};
+const DAYS = [
+  { s: "ie", l: [1, 2, 3] }, { s: "ie", l: [4, 5, 6] }, { s: "ie", l: [7, 8], mcq: 1 },
+  { s: "mob", l: [1, 2, 3] }, { s: "mob", l: [4, 5, 6] }, { s: "mob", l: [7, 8], mcq: 1 },
+  { s: "acs", l: [1, 2, 3] }, { s: "acs", l: [4, 5, 6] }, { s: "acs", l: [7, 8], mcq: 1 },
+  { s: "emb", l: [1, 2, 3] }, { s: "emb", l: [4, 5, 6] }, { s: "emb", l: [7, 8], mcq: 1 },
+  { mock: ["ie", "mob"] }, { mock: ["acs", "emb"] }, { rev: ["ie", "mob", "acs", "emb"] }
+];
+const tr = (bn, en) => state.lang === "bn" ? bn : en;
+function readPass() { let p = {}; try { p = JSON.parse(localStorage.getItem(PASS_STORE)) || {}; } catch {} p.done = p.done || {}; return p; }
+function writePass(fn) { const p = readPass(); fn(p); localStorage.setItem(PASS_STORE, JSON.stringify(p)); }
+function hubUrl(code, hash) {
+  const h = hash ? "#" + hash : "";
+  if (code === PASS_CODE) return h || "#pass";
+  if (location.hostname.endsWith("github.io")) return `${location.origin}/${HUBS[code].repo}/${h}`;
+  return `${location.pathname.includes("-pages/") ? "../" : "./"}${HUBS[code].dir}/index.html${h}`;
+}
+function dayTasks(i) {
+  const d = DAYS[i], out = [];
+  if (d.l) d.l.forEach(n => out.push({ k: `${d.s}:L${n}`, url: hubUrl(d.s, "L" + n), t: `${n}. ${LESSON_TITLES[d.s][n - 1]}` }));
+  if (d.mcq) out.push({ k: `${d.s}:mcq`, url: hubUrl(d.s, "quiz"), t: tr("সব PYQ MCQ একবার করো, কারণসহ", "Do all PYQ MCQs once, with reasons") });
+  (d.mock || []).forEach(s => {
+    out.push({ k: `${s}:mock`, url: hubUrl(s, "mock"), t: `${HUBS[s].short}: ${tr("Mock-এর Group A দাও (৩০ মিনিট)", "Mock Group A (30 min)")}` });
+    out.push({ k: `${s}:hand`, t: `${HUBS[s].short}: ${tr("যেকোনো ২টা lesson না দেখে খাতায় লেখো", "write any 2 lessons on paper without looking")}` });
+  });
+  (d.rev || []).forEach(s => out.push({ k: `${s}:rev`, url: hubUrl(s, "revise"), t: `${HUBS[s].short}: ${tr("Revision mode একবার পড়ো", "read Revision mode once")}` }));
+  return out;
+}
+function dayTitle(i) {
+  const d = DAYS[i];
+  if (d.s) return HUBS[d.s].bn;
+  return d.mock ? tr("নিজের পরীক্ষা নাও", "Test yourself") : tr("শেষ রিভিশন", "Final revision");
+}
+let passDay = null, passRevise = false;
+const openLessons = new Set();
+
+const oldDiagram = id => { const d = BIG_DIAGRAMS[id]; return d ? `<div class="svg-box">${d.svg}<div style="font-size:12.5px; color:#5c5953; margin-top:4px; text-align:left;">${d.cap}</div></div>` : ""; };
+function writeHtml(list) {
+  let h = "", ul = false;
+  list.forEach(s => {
+    const li = !s.startsWith("#") && !s.startsWith("<div") && !s.startsWith("<pre");
+    if (li !== ul) { h += li ? "<ul>" : "</ul>"; ul = li; }
+    h += li ? `<li>${s}</li>` : (s.startsWith("#") ? `<h4>${s.slice(1)}</h4>` : s);
+  });
+  return h + (ul ? "</ul>" : "");
+}
+const lessonDraw = l => (l.use || []).map(oldDiagram).join("") + (l.draw ? l.draw() : "");
+
+function renderPass() {
+  const p = readPass();
+  const isDone = i => dayTasks(i).every(t => p.done[t.k]);
+  const firstOpen = DAYS.findIndex((_, i) => !isDone(i));
+  const cur = passDay ?? (firstOpen < 0 ? DAYS.length - 1 : firstOpen);
+  const left = DAYS.filter((_, i) => !isDone(i)).length;
+  let when = tr("প্রথম পরীক্ষার তারিখ দাও, তাহলে রোজ কতটা পড়তে হবে দেখাবে।", "Set your first exam date to see how much to do each day.");
+  if (p.exam) {
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const n = Math.round((new Date(p.exam + "T00:00:00") - today) / 864e5);
+    if (n > 0 && left > n) when = tr(`আর ${n} দিন বাকি, কিন্তু ${left} দিনের কাজ আছে। রোজ ${Math.ceil(left / n)} দিনের কাজ করো, বা শুধু lesson গুলো পড়ো।`, `${n} days left but ${left} plan days remain. Do ${Math.ceil(left / n)} plan days per day, or read only the lessons.`);
+    else if (n > 0) when = tr(`আর ${n} দিন বাকি, ${left} দিনের কাজ বাকি। সময় আছে, চালিয়ে যাও।`, `${n} days left, ${left} plan days to go. You are on time.`);
+    else when = tr("পরীক্ষা শুরু হয়ে গেছে। পরের পরীক্ষার বিষয়ের Revision mode পড়ো।", "Exams have started. Read Revision mode of the next subject.");
+  }
+  document.getElementById("passToday").innerHTML = `
+    <div class="item ps-today">
+      <div class="ps-row"><h3>${tr("দিন", "Day")} ${cur + 1}/${DAYS.length}: ${dayTitle(cur)}</h3><span class="tag">${tr("প্রায় দেড় ঘণ্টা", "about 1.5 hours")}</span></div>
+      <div style="margin-top:8px;">${dayTasks(cur).map(t => `<div class="ps-task"><input type="checkbox" data-pk="${t.k}" ${p.done[t.k] ? "checked" : ""} aria-label="${t.t}">${t.url ? `<a href="${t.url}">${t.t}</a>` : `<span>${t.t}</span>`}</div>`).join("")}</div>
+      <div class="ps-days">${DAYS.map((_, i) => `<button type="button" class="ps-day ${isDone(i) ? "done" : ""} ${i === cur ? "sel" : ""}" data-pd="${i}" aria-label="Day ${i + 1}">${i + 1}</button>`).join("")}</div>
+      <div class="ps-row" style="margin-top:10px;"><label for="passExam" style="font-size:15px;">${tr("প্রথম পরীক্ষা", "First exam")}</label><input type="date" id="passExam" value="${p.exam || ""}"></div>
+      <p class="ps-note">${when}</p>
+    </div>
+    <details class="item"><summary style="cursor:pointer; font-weight:700; font-size:16px;">${tr("৬০-এ ২৪ কীভাবে আসবে?", "How do I get 24 out of 60?")}</summary>
+      <ul>${(state.lang === "bn" ? [
+        "<b>Group A (২০ নম্বর):</b> ১০টা MCQ। প্রতিটায় সঠিক উত্তরে ১, আর এক লাইনের কারণে ১। ৬টা ঠিক হলে কারণসহ ১২।",
+        "<b>Group B (৪০ নম্বর):</b> ৫টা প্রশ্ন, প্রতিটা ৮। প্রতিটায় মাত্র ৩ পেলেও ১৫। মোট ২৭, মানে পাস।",
+        "তাই <b>৫টা প্রশ্নই লিখবে</b>, একটাও ফাঁকা রাখবে না। ছবি, সংজ্ঞা আর ৪টা পয়েন্ট লিখলেই নম্বর আসে।",
+        "অঙ্ক থাকলে আগে করো: সূত্র লিখলেও নম্বর পাওয়া যায়।",
+        "পরীক্ষার আগের রাতে শুধু সেই বিষয়ের <b>Revision mode</b> পড়ো।"
+      ] : [
+        "<b>Group A (20 marks):</b> 10 MCQs, 1 mark for the option and 1 for a one-line reason. 6 right with reasons = 12.",
+        "<b>Group B (40 marks):</b> 5 questions of 8. Even 3 marks each = 15. Total 27, a pass.",
+        "So <b>answer all 5</b> and leave nothing blank. A diagram, a definition and 4 points earn marks.",
+        "Do numericals first: writing the formula can earn marks too.",
+        "The night before each exam, read only that subject's <b>Revision mode</b>."
+      ]).map(x => `<li>${x}</li>`).join("")}</ul></details>`;
+
+  const n = PASS.filter((_, i) => p.done[`${PASS_CODE}:L${i + 1}`]).length;
+  document.getElementById("passHead").innerHTML = `<div class="ps-row" style="margin:18px 0 10px;"><div class="section-head" style="margin:0;"><h2>${tr("পাস করার ৮টা lesson", "8 lessons to pass")}</h2><p>${n}/${PASS.length} ${tr("শেষ। এগুলো ২০২৩, ২০২৪, ২০২৬-এর পেপার থেকে বাছা।", "done. Chosen from the 2023, 2024 and 2026 papers.")}</p></div>
+    <button class="btn ${passRevise ? "btn-accent" : ""}" type="button" id="passRevBtn" aria-pressed="${passRevise}">${passRevise ? tr("Revision mode বন্ধ করো", "Close Revision mode") : "Revision mode"}</button></div>`;
+  document.getElementById("passLessons").innerHTML = PASS.map((l, i) => {
+    const id = "L" + (i + 1), done = p.done[`${PASS_CODE}:${id}`], open = passRevise || openLessons.has(id);
+    const write = `<div class="ps-write">${writeHtml(l.write)}</div><div class="ps-trick"><b>${tr("মনে রাখার উপায়:", "Memory trick:")}</b> ${tr(l.trick[0], l.trick[1])}</div>`;
+    return `<div class="item ${done ? "item-state-ok" : ""}" id="les-${id}">
+      <button class="acc-trigger" type="button" aria-expanded="${open}" data-pl="${id}"><div>
+        <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:5px;"><span class="tag">${l.years}</span>${done ? `<span class="tag tag-ok">${tr("পারি", "Done")}</span>` : ""}</div>
+        <div style="font-size:17px; font-weight:700; line-height:1.38;">${i + 1}. ${l.title}</div></div>
+        <span class="acc-chev">${open ? tr("বন্ধ", "Hide") : tr("পড়ো", "Read")}</span></button>
+      ${!open ? "" : passRevise ? `<div class="acc-body open">${lessonDraw(l)}${write}</div>` : `<div class="acc-body open">
+        <div class="ps-step" style="margin-top:0;">${tr("ধাপ ১: আগে বোঝো", "Step 1: Understand")}</div><div class="analogy" style="margin-top:0;">${tr(l.bn, l.en)}</div>
+        <div class="ps-step">${tr("ধাপ ২: ছবিটা খাতায় আঁকো", "Step 2: Draw this on paper")}</div>${lessonDraw(l)}
+        <div class="ps-step">${tr("ধাপ ৩: পরীক্ষায় এটা লেখো", "Step 3: Write this in the exam")}</div>${write}
+        <div class="ps-step">${tr("ধাপ ৪: না দেখে বলো, তারপর মেলাও", "Step 4: Answer first, then tap to check")}</div>
+        ${l.check.map(c => `<details class="ps-check"><summary>${c[0]}</summary><div>${c[1]}</div></details>`).join("")}
+        <div class="btn-row"><button class="btn btn-ok" type="button" data-pok="${id}">${done ? tr("আবার পড়তে হবে", "Mark as not done") : tr("আমি এটা লিখতে পারব", "I can write this")}</button>
+        <a class="gpt-link" style="margin-top:0;" href="${gptUrl(l.title)}" target="_blank" rel="noopener noreferrer">${tr("ChatGPT-তে আরও বোঝো", "Ask ChatGPT")}</a></div></div>`}
+    </div>`;
+  }).join("");
+
+  const panel = document.getElementById("panel-pass");
+  panel.querySelectorAll("[data-pk]").forEach(c => c.onchange = () => { passDay = cur; writePass(x => { if (c.checked) x.done[c.dataset.pk] = 1; else delete x.done[c.dataset.pk]; }); renderPass(); });
+  panel.querySelectorAll("[data-pd]").forEach(b => b.onclick = () => { passDay = Number(b.dataset.pd); renderPass(); });
+  document.getElementById("passExam").onchange = e => { writePass(x => { x.exam = e.target.value; }); renderPass(); };
+  document.getElementById("passRevBtn").onclick = () => { passRevise = !passRevise; renderPass(); };
+  panel.querySelectorAll("[data-pl]").forEach(b => b.onclick = () => {
+    const id = b.dataset.pl;
+    if (passRevise) { passRevise = false; openLessons.clear(); openLessons.add(id); }
+    else if (!openLessons.delete(id)) openLessons.add(id);
+    renderPass();
+    document.getElementById("les-" + id).scrollIntoView({ block: "start" });
+  });
+  panel.querySelectorAll("[data-pok]").forEach(b => b.onclick = () => {
+    const id = b.dataset.pok, k = `${PASS_CODE}:${id}`;
+    writePass(x => { if (x.done[k]) delete x.done[k]; else { x.done[k] = 1; openLessons.delete(id); } });
+    renderPass();
+    document.getElementById("les-" + id).scrollIntoView({ block: "start" });
+  });
+}
+function passRoute() {
+  const h = location.hash.slice(1);
+  if (/^L[1-8]$/.test(h)) {
+    passRevise = false; openLessons.add(h); switchTab("pass"); renderPass();
+    document.getElementById("les-" + h).scrollIntoView({ block: "start" });
+  } else if (h === "revise") {
+    passRevise = true; switchTab("pass"); renderPass();
+    document.getElementById("passHead").scrollIntoView({ block: "start" });
+  } else if (h && document.getElementById("panel-" + h)) switchTab(h);
+}
+document.getElementById("langBtn").addEventListener("click", renderPass);
+// Clear the hash after use so the same link works when tapped again.
+document.getElementById("panel-pass").addEventListener("click", e => {
+  const a = e.target.closest('a[href^="#"]');
+  if (a && a.getAttribute("href") === location.hash) { e.preventDefault(); passRoute(); }
+});
+window.addEventListener("hashchange", passRoute);
+window.addEventListener("pageshow", renderPass);
+window.addEventListener("storage", renderPass);
+const subjSel = document.getElementById("subjSelect");
+subjSel.innerHTML = Object.keys(HUBS).map(k => `<option value="${k}">${HUBS[k].short}</option>`).join("");
+subjSel.value = PASS_CODE;
+subjSel.onchange = () => { const c = subjSel.value; subjSel.value = PASS_CODE; location.href = hubUrl(c, "pass"); };
+renderPass(); passRoute();
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "Mobile Communication Study Hub",
+  "short_name": "MOB Study",
+  "description": "ETCE 5th Semester Mobile Communication notes, MCQs, diagrams, solved maths, and mock exam.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f7f7f5",
+  "theme_color": "#0f5c5c",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%230f5c5c'/%3E%3Ctext x='96' y='118' font-family='Arial,sans-serif' font-size='64' font-weight='800' fill='%23ffffff' text-anchor='middle'%3EMOB%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
